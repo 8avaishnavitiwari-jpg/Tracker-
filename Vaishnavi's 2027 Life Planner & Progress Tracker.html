@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2D4A3E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="2027 Planner" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232D4A3E'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='56' font-weight='bold' fill='%23FAF6F0'%3EV%3C/text%3E%3C/svg%3E" />
+  <title>Vaishnavi's 2027 Life Planner & Progress Tracker</title>
+
+  <!-- Google Fonts: Playfair Display (Editorial), Plus Jakarta Sans (UI), Caveat (Journal Notes) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF6F0',
+            beige: '#F4EDE4',
+            paper: '#FFFDF9',
+            forest: '#2D4A3E',
+            forestLight: '#3E6354',
+            sage: '#8AA391',
+            sageSoft: '#DCE6DF',
+            pinkDust: '#D6A2A2',
+            pinkSoft: '#F5E4E4',
+            brownDark: '#4A3F38',
+            brownMuted: '#7A6B63',
+            borderWarm: '#E6DDD1',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            hand: ['"Caveat"', 'cursive'],
+          },
+          boxShadow: {
+            journal: '0 4px 20px -4px rgba(74, 63, 56, 0.08)',
+            card: '0 2px 10px -2px rgba(74, 63, 56, 0.06)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF6F0;
+      color: #4A3F38;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-image: radial-gradient(#E6DDD1 0.8px, transparent 0.8px);
+      background-size: 22px 22px;
+    }
+
+    /* Decorative Washi Tape Effect */
+    .washi-tape {
+      position: relative;
+    }
+    .washi-tape::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 78px;
+      height: 20px;
+      background: rgba(214, 162, 162, 0.45);
+      border-left: 2px dashed rgba(255,255,255,0.6);
+      border-right: 2px dashed rgba(255,255,255,0.6);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+    .washi-sage::before {
+      background: rgba(138, 163, 145, 0.45);
+      transform: translateX(-50%) rotate(1.5deg);
+    }
+
+    /* Smooth Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF6F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6CBC0;
+      border-radius: 999px;
+    }
+
+    /* Custom Checkbox */
+    .journal-check {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border: 2px solid #8AA391;
+      border-radius: 7px;
+      background: #FFFDF9;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+    }
+    .journal-check:checked {
+      background: #2D4A3E;
+      border-color: #2D4A3E;
+    }
+    .journal-check:checked::after {
+      content: '✓';
+      color: #FAF6F0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .safe-bottom {
+      padding-bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
+    }
+
+    /* Subtle fade animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10">
+
+  <!-- Top Header Bar -->
+  <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-borderWarm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('home')">
+        <div class="w-9 h-9 rounded-xl bg-forest text-cream flex items-center justify-center font-serif font-bold text-lg shadow-sm">V</div>
+        <div>
+          <h1 class="font-serif font-bold text-base sm:text-lg leading-tight text-forest">Vaishnavi's 2027</h1>
+          <p class="text-[11px] text-brownMuted font-medium tracking-wide">LIFE PLANNER & PROGRESS JOURNAL</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Pills -->
+      <nav class="hidden lg:flex items-center gap-1 bg-beige/80 p-1 rounded-2xl border border-borderWarm">
+        <button onclick="switchTab('home')" data-nav="home" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">Home</button>
+        <button onclick="switchTab('daily')" data-nav="daily" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">Daily</button>
+        <button onclick="switchTab('habits')" data-nav="habits" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">Habits</button>
+        <button onclick="switchTab('academic')" data-nav="academic" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">Academic</button>
+        <button onclick="switchTab('abroad')" data-nav="abroad" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">Abroad</button>
+        <button onclick="switchTab('languages')" data-nav="languages" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">Languages</button>
+        <button onclick="switchTab('health')" data-nav="health" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">Health</button>
+        <button onclick="switchTab('finance')" data-nav="finance" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">Finance</button>
+        <button onclick="switchTab('review')" data-nav="review" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">Reviews</button>
+        <button onclick="switchTab('ai')" data-nav="ai" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">✨ AI Coach</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <span id="syncStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-sageSoft/70 text-forest">
+          <span class="w-2 h-2 rounded-full bg-forest animate-pulse"></span>
+          <span id="syncStatusText">Connecting...</span>
+        </span>
+        <button onclick="switchTab('settings')" class="p-2 rounded-xl bg-paper border border-borderWarm text-brownDark hover:bg-beige transition" title="Settings & Backup">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="appContainer" class="max-w-5xl mx-auto px-4 pt-5 pb-10">
+    <!-- Dynamic views rendered here -->
+  </main>
+
+  <!-- Mobile Sticky Bottom Navigation Bar -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-paper/95 backdrop-blur-md border-t border-borderWarm safe-bottom shadow-lg">
+    <div class="grid grid-cols-5 gap-1 px-2 pt-2 pb-1">
+      <button onclick="switchTab('home')" data-mnav="home" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-brownMuted">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Home</span>
+      </button>
+      <button onclick="switchTab('daily')" data-mnav="daily" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-brownMuted">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Daily</span>
+      </button>
+      <button onclick="switchTab('habits')" data-mnav="habits" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-brownMuted">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Habits</span>
+      </button>
+      <button onclick="toggleSectionsDrawer(true)" data-mnav="sections" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-brownMuted">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Goals</span>
+      </button>
+      <button onclick="switchTab('ai')" data-mnav="ai" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-brownMuted">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">AI Coach</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile "All Sections" Drawer -->
+  <div id="sectionsDrawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-brownDark/40 backdrop-blur-xs" onclick="toggleSectionsDrawer(false)"></div>
+    <div class="absolute bottom-0 left-0 right-0 bg-cream rounded-t-3xl border-t border-borderWarm p-5 pb-8 max-h-[82vh] overflow-y-auto shadow-2xl animate-fade">
+      <div class="w-12 h-1.5 bg-borderWarm rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-serif text-xl font-bold text-forest">All Planner Sections</h3>
+          <p class="text-xs text-brownMuted">Jump to any of your 2027 goals & reviews</p>
+        </div>
+        <button onclick="toggleSectionsDrawer(false)" class="p-2 rounded-full bg-beige text-brownDark">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="switchTab('academic'); toggleSectionsDrawer(false)" class="p-4 rounded-2xl bg-paper border border-borderWarm text-left hover:border-forest transition shadow-card">
+          <div class="text-xl mb-1">📚</div>
+          <div class="font-semibold text-sm text-forest">Academics & CAT</div>
+          <div class="text-[11px] text-brownMuted">Syllabus, mocks, BBA CGPA</div>
+        </button>
+        <button onclick="switchTab('abroad'); toggleSectionsDrawer(false)" class="p-4 rounded-2xl bg-paper border border-borderWarm text-left hover:border-forest transition shadow-card">
+          <div class="text-xl mb-1">✈️</div>
+          <div class="font-semibold text-sm text-forest">Study Abroad 2028</div>
+          <div class="text-[11px] text-brownMuted">UK, France, Japan, Portfolio</div>
+        </button>
+        <button onclick="switchTab('languages'); toggleSectionsDrawer(false)" class="p-4 rounded-2xl bg-paper border border-borderWarm text-left hover:border-forest transition shadow-card">
+          <div class="text-xl mb-1">🗣️</div>
+          <div class="font-semibold text-sm text-forest">Languages</div>
+          <div class="text-[11px] text-brownMuted">English fluency & French A2</div>
+        </button>
+        <button onclick="switchTab('health'); toggleSectionsDrawer(false)" class="p-4 rounded-2xl bg-paper border border-borderWarm text-left hover:border-forest transition shadow-card">
+          <div class="text-xl mb-1">🌿</div>
+          <div class="font-semibold text-sm text-forest">Health & Skincare</div>
+          <div class="text-[11px] text-brownMuted">Gym, meals, water, SPF</div>
+        </button>
+        <button onclick="switchTab('finance'); toggleSectionsDrawer(false)" class="p-4 rounded-2xl bg-paper border border-borderWarm text-left hover:border-forest transition shadow-card">
+          <div class="text-xl mb-1">💰</div>
+          <div class="font-semibold text-sm text-forest">Finance & Growth</div>
+          <div class="text-[11px] text-brownMuted">Savings, books, screen-time</div>
+        </button>
+        <button onclick="switchTab('review'); toggleSectionsDrawer(false)" class="p-4 rounded-2xl bg-paper border border-borderWarm text-left hover:border-forest transition shadow-card">
+          <div class="text-xl mb-1">✨</div>
+          <div class="font-semibold text-sm text-forest">Monthly & Yearly</div>
+          <div class="text-[11px] text-brownMuted">Reflections & 2027 Report</div>
+        </button>
+        <button onclick="switchTab('settings'); toggleSectionsDrawer(false)" class="col-span-2 p-3.5 rounded-2xl bg-beige/70 border border-borderWarm flex items-center justify-between text-left">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">💾</span>
+            <div>
+              <div class="font-semibold text-sm text-forest">Backup, Export & Settings</div>
+              <div class="text-[11px] text-brownMuted">JSON backup, cloud sync & reset options</div>
+            </div>
+          </div>
+          <span class="text-brownMuted">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Toast Notification -->
+  <div id="toastBox" class="fixed top-16 right-4 z-50 hidden max-w-xs bg-forest text-cream px-4 py-3 rounded-2xl shadow-xl text-sm font-medium animate-fade"></div>
+
+  <!-- Custom Confirmation Modal (Replaces alert/confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-brownDark/40 backdrop-blur-xs" onclick="closeConfirmModal()"></div>
+    <div class="relative bg-paper rounded-3xl border border-borderWarm p-6 max-w-sm w-full shadow-2xl animate-fade">
+      <h3 id="confirmTitle" class="font-serif text-xl font-bold text-forest mb-2">Are you sure?</h3>
+      <p id="confirmMessage" class="text-sm text-brownMuted mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-beige text-brownDark text-sm font-semibold">Cancel</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-forest text-cream text-sm font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. DEFAULT PERSONALISED STATE FOR VAISHNAVI (2027)
+    // =========================================================================
+    const QUOTES = [
+      "Consistency over perfection. Small steps every day lead to big results.",
+      "You don't need to have everything figured out; you just need to keep showing up.",
+      "One missed day is a pause, never a failure. Today is a fresh page.",
+      "Build the life that gives you choices — England, France, Japan, or wherever you dream.",
+      "Discipline is just choosing what you want most over what you want right now.",
+      "Your 2028 self is quietly cheering for the 20 minutes you put in today."
+    ];
+
+    const WEEKLY_FOCUS = {
+      0: { day: 'Sunday', title: 'CAT Revision, Practice & Weekly Reset', desc: 'Review mistakes, take a weekly test, and gently plan the upcoming week.' },
+      1: { day: 'Monday', title: 'CAT Quantitative Aptitude', desc: 'Focus on arithmetic, algebra, and steady concept building.' },
+      2: { day: 'Tuesday', title: 'BBA Subjects', desc: 'Stay ahead of college notes, assignments, and 9.5 CGPA prep.' },
+      3: { day: 'Wednesday', title: 'CAT DILR', desc: 'Practice 2–3 logical reasoning & data interpretation sets calmly.' },
+      4: { day: 'Thursday', title: 'BBA Subjects', desc: 'Deepen core BBA concepts and prepare for internal assessments.' },
+      5: { day: 'Friday', title: 'CAT VARC', desc: 'Reading comprehension passages, para-jumbles, and verbal reasoning.' },
+      6: { day: 'Saturday', title: 'Study Abroad Prep / Marketing Portfolio', desc: 'Research universities, scholarships, or work on a brand case study.' }
+    };
+
+    function getTodayISO() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - offset * 60000);
+      return local.toISOString().split('T')[0];
+    }
+
+    function createDefaultState() {
+      return {
+        profile: {
+          name: 'Vaishnavi',
+          college: 'National P.G. College, Lucknow',
+          degree: 'BBA (Graduating 2028)',
+          theme: 'DISCIPLINE. FREEDOM. GROWTH. CONFIDENCE. INDEPENDENCE.',
+          statement: 'I am building a life that gives me choices. I don’t need to have everything figured out; I need to keep showing up for the future I want.'
+        },
+        routineMode: 'target', // 'current' | 'target'
+        routines: {
+          current: [
+            { id: 'c1', time: '11:00 AM', activity: 'Wake up' },
+            { id: 'c2', time: '11:00 AM–4:00 PM', activity: 'College and commute' },
+            { id: 'c3', time: '4:00–5:00 PM', activity: 'Rest' },
+            { id: 'c4', time: '5:00–6:00 PM', activity: 'Gym' },
+            { id: 'c5', time: '6:00–8:00 PM', activity: 'Teach children' },
+            { id: 'c6', time: '8:00–8:45 PM', activity: 'Dinner' },
+            { id: 'c7', time: '8:45–9:45 PM', activity: 'Family time' },
+            { id: 'c8', time: '9:45 PM onwards', activity: 'Free time (currently mostly scrolling)' },
+            { id: 'c9', time: '3:00 AM', activity: 'Sleep' }
+          ],
+          target: [
+            { id: 't1', time: '10:00–10:30 AM', activity: 'Wake up, skincare & breakfast' },
+            { id: 't2', time: '10:30–11:00 AM', activity: 'Get ready & commute' },
+            { id: 't3', time: '11:00 AM–4:00 PM', activity: 'College' },
+            { id: 't4', time: '4:00–5:00 PM', activity: 'Rest & snack' },
+            { id: 't5', time: '5:00–6:00 PM', activity: 'Gym' },
+            { id: 't6', time: '6:00–8:00 PM', activity: 'Teach children' },
+            { id: 't7', time: '8:00–8:45 PM', activity: 'Dinner' },
+            { id: 't8', time: '8:45–9:45 PM', activity: 'Family time' },
+            { id: 't9', time: '9:45–11:15 PM', activity: 'Focused study block' },
+            { id: 't10', time: '11:15–11:45 PM', activity: 'English & French practice' },
+            { id: 't11', time: '11:45 PM–12:30 AM', activity: 'Portfolio, reading or personal tasks' },
+            { id: 't12', time: '12:30–1:00 AM', activity: 'Skincare & wind-down' },
+            { id: 't13', time: '1:00 AM', activity: 'Target bedtime (~8 hrs sleep)' }
+          ]
+        },
+        sleepShift: {
+          currentBedtime: '03:00',
+          nextStepTarget: '02:30',
+          finalTarget: '01:00',
+          stepNotes: 'Shift earlier by 15–30 mins every week while keeping ~8 hours of sleep.'
+        },
+        habits: [
+          { id: 'h_wake', name: 'Wake-up time', icon: '☀️' },
+          { id: 'h_college', name: 'College attendance', icon: '🎓' },
+          { id: 'h_study', name: 'Focused study', icon: '📖' },
+          { id: 'h_eng', name: 'English practice', icon: '🇬🇧' },
+          { id: 'h_fr', name: 'French practice', icon: '🇫🇷' },
+          { id: 'h_gym', name: 'Gym / movement', icon: '💪' },
+          { id: 'h_meals', name: 'Balanced meals', icon: '🥗' },
+          { id: 'h_water', name: 'Water intake (8+)', icon: '💧' },
+          { id: 'h_am_skin', name: 'Morning skincare', icon: '🧴' },
+          { id: 'h_pm_skin', name: 'Night skincare', icon: '🌙' },
+          { id: 'h_scroll', name: 'Reduced scrolling', icon: '📵' },
+          { id: 'h_bed', name: 'Bedtime target', icon: '😴' }
+        ],
+        // Keyed by YYYY-MM-DD
+        dailyLogs: {},
+        roadmap: {
+          q1: {
+            title: 'Q1: Jan–Mar — Foundation',
+            items: [
+              { id: 'q1_1', text: 'Complete CAT syllabus by 31 March 2027', done: false },
+              { id: 'q1_2', text: 'Establish daily English & French practice', done: false },
+              { id: 'q1_3', text: 'Improve food (breakfast!) & sleep routines', done: false },
+              { id: 'q1_4', text: 'Research universities accepting 3-year Indian BBA', done: false },
+              { id: 'q1_5', text: 'Begin marketing portfolio work', done: false }
+            ]
+          },
+          q2: {
+            title: 'Q2: Apr–Jun — Development',
+            items: [
+              { id: 'q2_1', text: 'Start CAT question practice & sectional tests', done: false },
+              { id: 'q2_2', text: 'Maintain BBA academic performance (9.0–9.5 CGPA)', done: false },
+              { id: 'q2_3', text: 'Develop marketing & advertising skills', done: false },
+              { id: 'q2_4', text: 'Build two marketing portfolio case studies', done: false },
+              { id: 'q2_5', text: 'Research scholarship requirements (Chevening, Eiffel, MEXT, etc.)', done: false }
+            ]
+          },
+          q3: {
+            title: 'Q3: Jul–Sep — Positioning',
+            items: [
+              { id: 'q3_1', text: 'Continue CAT practice and full-length mocks', done: false },
+              { id: 'q3_2', text: 'Shortlist 8–12 target universities', done: false },
+              { id: 'q3_3', text: 'Prepare polished CV and SOP drafts', done: false },
+              { id: 'q3_4', text: 'Identify & build recommendation relationships', done: false },
+              { id: 'q3_5', text: 'Progress steadily towards French A2', done: false }
+            ]
+          },
+          q4: {
+            title: 'Q4: Oct–Dec — Execution',
+            items: [
+              { id: 'q4_1', text: 'Take required entrance exams (IELTS / GMAT / GRE if needed)', done: false },
+              { id: 'q4_2', text: 'Appear for CAT 2027', done: false },
+              { id: 'q4_3', text: 'Submit 2028 intake applications where deadlines permit', done: false },
+              { id: 'q4_4', text: 'Apply for maximum scholarships & financial aid', done: false },
+              { id: 'q4_5', text: 'Review 2027 & prepare for 2028 transition', done: false }
+            ]
+          }
+        },
+        academic: {
+          catSyllabus: [
+            // QA
+            { id: 'qa1', section: 'QA', topic: 'Percentages, Profit & Loss', status: 'In Progress' },
+            { id: 'qa2', section: 'QA', topic: 'Ratios, Mixtures & Averages', status: 'Not Started' },
+            { id: 'qa3', section: 'QA', topic: 'Time, Speed, Distance & Work', status: 'Not Started' },
+            { id: 'qa4', section: 'QA', topic: 'Linear & Quadratic Equations', status: 'Not Started' },
+            { id: 'qa5', section: 'QA', topic: 'Geometry & Mensuration', status: 'Not Started' },
+            { id: 'qa6', section: 'QA', topic: 'Number System & Modern Math', status: 'Not Started' },
+            // DILR
+            { id: 'dl1', section: 'DILR', topic: 'Tables, Charts & Graphs', status: 'In Progress' },
+            { id: 'dl2', section: 'DILR', topic: 'Seating Arrangements & Puzzles', status: 'Not Started' },
+            { id: 'dl3', section: 'DILR', topic: 'Venn Diagrams & Set Theory', status: 'Not Started' },
+            { id: 'dl4', section: 'DILR', topic: 'Games, Tournaments & Routes', status: 'Not Started' },
+            // VARC
+            { id: 'va1', section: 'VARC', topic: 'Reading Comprehension (Daily Passages)', status: 'In Progress' },
+            { id: 'va2', section: 'VARC', topic: 'Para-Jumbles & Odd One Out', status: 'Not Started' },
+            { id: 'va3', section: 'VARC', topic: 'Para-Summary & Inference', status: 'Not Started' }
+          ],
+          practiceQuestionsTotal: 120,
+          mocks: [
+            { id: 'm1', date: '2027-04-05', name: 'Starter Diagnostic Mock', qa: 24, dilr: 18, varc: 32, percentile: 74, notes: 'Focus on speeding up DILR set selection.' }
+          ],
+          bbaSubjects: [
+            { id: 'b1', name: 'Principles of Management', progress: 60 },
+            { id: 'b2', name: 'Marketing Management', progress: 75 },
+            { id: 'b3', name: 'Business Economics', progress: 50 },
+            { id: 'b4', name: 'Financial Accounting', progress: 45 }
+          ],
+          deadlines: [
+            { id: 'd1', title: 'Complete CAT Syllabus Target', date: '2027-03-31', category: 'CAT', status: 'Pending' },
+            { id: 'd2', title: 'BBA Internal Assignment Submission', date: '2027-02-15', category: 'BBA', status: 'Pending' }
+          ],
+          cgpa: [
+            { sem: 'Sem 1', score: 9.1, target: 9.5 },
+            { sem: 'Sem 2', score: '', target: 9.5 },
+            { sem: 'Sem 3', score: '', target: 9.5 },
+            { sem: 'Sem 4', score: '', target: 9.5 }
+          ]
+        },
+        abroad: {
+          universities: [
+            {
+              id: 'u1',
+              country: 'England',
+              name: 'University of Manchester',
+              programme: 'MSc Marketing',
+              bba3yr: 'Yes (First Class)',
+              scholarship: 'Global Futures / Chevening',
+              deadline: '2027-11-01',
+              exam: 'IELTS (No GMAT req)',
+              cost: '£32k tuition + £13k living',
+              status: 'Researching'
+            },
+            {
+              id: 'u2',
+              country: 'France',
+              name: 'EDHEC / ESSEC / Skema',
+              programme: 'MiM / MSc Marketing Management',
+              bba3yr: 'Yes (3-yr BBA accepted)',
+              scholarship: 'Eiffel Excellence / School Merit',
+              deadline: '2027-10-15',
+              exam: 'IELTS + GMAT/GRE (optional/helpful)',
+              cost: '€18k–€24k tuition + €10k living',
+              status: 'Shortlisted'
+            },
+            {
+              id: 'u3',
+              country: 'Japan',
+              name: 'Waseda / Hitotsubashi / KUAS',
+              programme: 'MSc International Business / Marketing',
+              bba3yr: 'Check 16-yr vs 15-yr eligibility',
+              scholarship: 'MEXT Scholarship (Full)',
+              deadline: '2027-05-20',
+              exam: 'IELTS / MEXT Screening',
+              cost: '¥1.2M tuition + ¥1.2M living',
+              status: 'Researching'
+            }
+          ],
+          readiness: [
+            { id: 'r1', title: 'Tailored International CV (1-page)', done: false },
+            { id: 'r2', title: 'Statement of Purpose (SOP) Core Draft', done: false },
+            { id: 'r3', title: '2 Academic Recommendation Relationships', done: false },
+            { id: 'r4', title: 'IELTS / GMAT / GRE Requirement Check', done: false },
+            { id: 'r5', title: 'Marketing Portfolio — Case Study 1 (Brand Strategy)', done: false },
+            { id: 'r6', title: 'Marketing Portfolio — Case Study 2 (Digital/Ad Campaign)', done: false }
+          ]
+        },
+        languages: {
+          frenchLevel: 'Beginner', // Beginner, A1, A2, B1
+          vocab: [
+            { id: 'v1', lang: 'English', word: 'Articulate', meaning: 'Able to express thoughts clearly and effectively', example: 'She gave an articulate presentation on brand positioning.' },
+            { id: 'v2', lang: 'French', word: 'Bonjour / Enchantée', meaning: 'Hello / Nice to meet you', example: 'Bonjour, je m’appelle Vaishnavi. Enchantée !' }
+          ],
+          sessions: [
+            { id: 'ls1', date: getTodayISO(), lang: 'English', type: 'Speaking (10m)', notes: 'Practised introducing my 2028 marketing goals aloud.' }
+          ],
+          milestones: [
+            { id: 'lm1', lang: 'English', text: 'Speak 5 mins without mentally translating', done: false },
+            { id: 'lm2', lang: 'French', text: 'Complete A1 greetings, numbers & daily routine (TV5MONDE)', done: false },
+            { id: 'lm3', lang: 'French', text: 'Hold a 3-minute everyday conversation (A2)', done: false }
+          ]
+        },
+        health: {
+          showWeightTracker: true,
+          weightGoalNote: 'Sustainable 10–15 kg goal — zero crash dieting, nourishment first.',
+          weightLogs: [
+            { id: 'w1', date: '2027-01-01', kg: 72 }
+          ],
+          workouts: [
+            { id: 'wo1', date: getTodayISO(), type: 'Strength & Cardio (Gym)', duration: 60, restDay: false }
+          ],
+          skincareProducts: [
+            { id: 'sk1', name: 'Gentle Hydrating Cleanser', patchTested: true, notes: 'No irritation, feels calm on dry skin.' },
+            { id: 'sk2', name: 'Barrier Repair Moisturiser', patchTested: true, notes: 'Good for dry patches.' },
+            { id: 'sk3', name: 'Broad-Spectrum SPF 50 Sunscreen', patchTested: true, notes: 'Zero white cast, protects against pigmentation.' }
+          ],
+          skinObservations: 'Skin is mostly dry; introducing new products slowly with patch-testing.'
+        },
+        finance: {
+          monthlyIncome: 8500,
+          monthlySavingsGoal: 6500,
+          expenses: [
+            { id: 'e1', date: getTodayISO(), title: 'Commute & College Snacks', category: 'Transport/Food', amount: 800 },
+            { id: 'e2', date: getTodayISO(), title: 'Skincare Essentials', category: 'Personal Care', amount: 650 }
+          ],
+          books: [
+            { id: 'bk1', title: 'Atomic Habits', author: 'James Clear', status: 'Reading', progress: 35 },
+            { id: 'bk2', title: 'Building a StoryBrand', author: 'Donald Miller', status: 'To Read', progress: 0 }
+          ],
+          personalGoals: [
+            { id: 'pg1', text: 'Reduce night-time scrolling after 9:45 PM', done: false },
+            { id: 'pg2', text: 'Read 12 books in 2027 (1 per month)', done: false }
+          ],
+          screenTimeNote: 'Keep mindless scrolling under 45 mins/day; swap night scrolling for study or reading.'
+        },
+        monthlyReviews: {},
+        yearlyBaseline: {
+          janAcademics: 'First-year BBA, starting CAT syllabus from scratch.',
+          decAcademics: '',
+          janAbroad: 'Exploring England, France & Japan for 2028 Marketing Master’s.',
+          decAbroad: '',
+          janLanguages: 'Building English fluency; starting French from Beginner.',
+          decLanguages: '',
+          janHealth: 'Gym 1 hr/day, often skipping breakfast, no skincare routine, 3 AM sleep.',
+          decHealth: '',
+          janFinance: 'Earning ₹8,000–₹9,000/month, saving most of it.',
+          decFinance: ''
+        },
+        aiChat: [
+          {
+            role: 'model',
+            text: "Hey Vaishnavi! 🌿 I'm your 2027 accountability partner. Remember our rule: consistency over perfection. Whether you're planning today, catching up after a busy college day, or dreaming about your 2028 Marketing Master's in England, France, or Japan — I'm here to help you take one calm step at a time. What's on your mind?"
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE & FIREBASE CLOUD PERSISTENCE
+    // =========================================================================
+    let state = createDefaultState();
+    let activeTab = 'home';
+    let selectedDate = getTodayISO();
+    let habitViewMode = 'daily'; // 'daily' | 'weekly' | 'monthly'
+    let langSubTab = 'English';
+    let reviewMonth = new Date().getMonth(); // 0-11
+    let reviewSubTab = 'monthly'; // 'monthly' | 'yearly'
+    let roadmapOpen = false;
+    let confirmCallback = null;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let saveTimer = null;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'vaishnavi-2027-planner';
+
+    function setSyncStatus(text, isReady = true) {
+      const badge = document.getElementById('syncStatusBadge');
+      const label = document.getElementById('syncStatusText');
+      if (badge && label) {
+        badge.classList.remove('hidden');
+        badge.classList.add('inline-flex');
+        label.textContent = text;
+      }
+    }
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          setSyncStatus('Local Session', true);
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Auth before any Firestore queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (currentUser) {
+          setSyncStatus('Cloud Synced');
+          await loadFromCloud();
+        }
+      } catch (err) {
+        console.error('Firebase init notice:', err);
+        setSyncStatus('Offline Mode');
+      }
+    }
+
+    async function loadFromCloud() {
+      if (!db || !currentUser) return;
+      try {
+        // RULE 1: Strict private user path
+        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'plannerData', 'mainState');
+        const snap = await getDoc(docRef);
+        if (snap.exists() && snap.data().payload) {
+          const parsed = JSON.parse(snap.data().payload);
+          state = deepMerge(createDefaultState(), parsed);
+          renderApp();
+        }
+      } catch (err) {
+        console.error('Cloud load error:', err);
+      }
+    }
+
+    function saveState() {
+      setSyncStatus('Saving...');
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        if (db && currentUser) {
+          try {
+            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'plannerData', 'mainState');
+            await setDoc(docRef, {
+              payload: JSON.stringify(state),
+              updatedAt: new Date().toISOString()
+            });
+            setSyncStatus('Cloud Synced');
+          } catch (err) {
+            console.error('Cloud save error:', err);
+            setSyncStatus('Sync Paused');
+          }
+        } else {
+          setSyncStatus('Saved');
+        }
+      }, 600);
+    }
+
+    function deepMerge(target, source) {
+      const output = { ...target };
+      for (const key of Object.keys(source)) {
+        if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+          output[key] = deepMerge(target[key] || {}, source[key]);
+        } else {
+          output[key] = source[key];
+        }
+      }
+      return output;
+    }
+
+    // Ensure a dailyLog entry exists for a given date
+    function getDailyLog(dateStr) {
+      if (!state.dailyLogs[dateStr]) {
+        state.dailyLogs[dateStr] = {
+          priorities: [
+            { id: 'p1', text: 'Complete 90-min focused study block', status: 'Pending' },
+            { id: 'p2', text: 'Eat a nourishing breakfast before college', status: 'Pending' },
+            { id: 'p3', text: '20 mins English + French practice', status: 'Pending' }
+          ],
+          habits: {},
+          meals: { breakfast: false, lunch: false, dinner: false, snacks: false, fruitsVeg: false, balanced: false, junkCount: 0 },
+          water: 0,
+          skincare: { amCleanse: false, amMoist: false, amSpf: false, pmCleanse: false, pmMoist: false },
+          languages: {
+            engRead: false, engSpeak: false, engVocab: false,
+            frLesson: false, frVocab: false, frPronounce: false
+          },
+          sundayReset: {
+            plan: false, pending: false, cat: false, lang: false, health: false, finance: false, nextWeek: false
+          },
+          notes: ''
+        };
+      }
+      return state.dailyLogs[dateStr];
+    }
+
+    // =========================================================================
+    // 3. UI HELPERS & CALCULATIONS
+    // =========================================================================
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    window.openConfirmModal = function(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    };
+
+    window.closeConfirmModal = function() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    };
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      window.closeConfirmModal();
+    });
+
+    window.toggleSectionsDrawer = function(open) {
+      const el = document.getElementById('sectionsDrawer');
+      if (open) el.classList.remove('hidden');
+      else el.classList.add('hidden');
+    };
+
+    window.switchTab = function(tab) {
+      activeTab = tab;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    };
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function computeGoalProgress() {
+      // 1. Academics & CAT
+      const catDone = state.academic.catSyllabus.filter(t => t.status === 'Completed' || t.status === 'Revised').length;
+      const catPct = state.academic.catSyllabus.length ? Math.round((catDone / state.academic.catSyllabus.length) * 100) : 0;
+      const bbaAvg = state.academic.bbaSubjects.length
+        ? Math.round(state.academic.bbaSubjects.reduce((a, b) => a + Number(b.progress || 0), 0) / state.academic.bbaSubjects.length)
+        : 0;
+      const academicPct = Math.round((catPct * 0.6) + (bbaAvg * 0.4));
+
+      // 2. Study Abroad
+      const readyDone = state.abroad.readiness.filter(r => r.done).length;
+      const abroadPct = state.abroad.readiness.length ? Math.round((readyDone / state.abroad.readiness.length) * 100) : 0;
+
+      // 3. Languages
+      const levelMap = { Beginner: 15, A1: 45, A2: 80, B1: 100 };
+      const frScore = levelMap[state.languages.frenchLevel] || 15;
+      const mileDone = state.languages.milestones.filter(m => m.done).length;
+      const milePct = state.languages.milestones.length ? Math.round((mileDone / state.languages.milestones.length) * 100) : 0;
+      const langPct = Math.round((frScore * 0.5) + (milePct * 0.5));
+
+      // 4. Health & Wellness (based on today's health habits + skincare + water)
+      const log = getDailyLog(getTodayISO());
+      const healthChecks = [
+        log.habits.h_gym, log.habits.h_meals, log.habits.h_water,
+        log.habits.h_am_skin, log.habits.h_pm_skin, log.habits.h_bed
+      ].filter(Boolean).length;
+      const healthPct = Math.round((healthChecks / 6) * 100);
+
+      // 5. Finance & Personal Growth
+      const totalExp = state.finance.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const savings = Math.max(0, Number(state.finance.monthlyIncome || 0) - totalExp);
+      const savGoal = Number(state.finance.monthlySavingsGoal || 1);
+      const financePct = Math.min(100, Math.round((savings / savGoal) * 100));
+
+      const overall = Math.round((academicPct + abroadPct + langPct + healthPct + financePct) / 5);
+      return { academicPct, abroadPct, langPct, healthPct, financePct, overall, catPct };
+    }
+
+    function get2027Countdown() {
+      const now = new Date();
+      const start2027 = new Date('2027-01-01T00:00:00');
+      const end2027 = new Date('2027-12-31T23:59:59');
+      if (now < start2027) {
+        const daysUntil = Math.ceil((start2027 - now) / (1000 * 60 * 60 * 24));
+        return { label: 'Days until 2027 begins', value: daysUntil, sub: '365 days waiting for you in 2027' };
+      } else if (now <= end2027) {
+        const daysLeft = Math.ceil((end2027 - now) / (1000 * 60 * 60 * 24));
+        return { label: 'Days remaining in 2027', value: daysLeft, sub: `${365 - daysLeft} days completed` };
+      }
+      return { label: '2027 Completed', value: 0, sub: 'Ready for your 2028 chapter!' };
+    }
+
+    function updateNavHighlights() {
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const isActive = btn.dataset.nav === activeTab;
+        btn.className = `nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+          isActive ? 'bg-forest text-cream shadow-sm' : 'text-brownDark hover:bg-paper'
+        }`;
+      });
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        const key = btn.dataset.mnav;
+        const isSectionTab = ['academic', 'abroad', 'languages', 'health', 'finance', 'review', 'settings'].includes(activeTab);
+        const isActive = key === activeTab || (key === 'sections' && isSectionTab);
+        btn.className = `mnav-btn flex flex-col items-center py-1 rounded-xl transition ${
+          isActive ? 'text-forest bg-sageSoft/60' : 'text-brownMuted'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 4. VIEW RENDERERS
+    // =========================================================================
+    function renderApp() {
+      updateNavHighlights();
+      const container = document.getElementById('appContainer');
+      switch (activeTab) {
+        case 'home': container.innerHTML = renderHome(); break;
+        case 'daily': container.innerHTML = renderDaily(); break;
+        case 'habits': container.innerHTML = renderHabits(); break;
+        case 'academic': container.innerHTML = renderAcademic(); break;
+        case 'abroad': container.innerHTML = renderAbroad(); break;
+        case 'languages': container.innerHTML = renderLanguages(); break;
+        case 'health': container.innerHTML = renderHealth(); break;
+        case 'finance': container.innerHTML = renderFinance(); break;
+        case 'review': container.innerHTML = renderReview(); break;
+        case 'ai': container.innerHTML = renderAI(); break;
+        case 'settings': container.innerHTML = renderSettings(); break;
+        default: container.innerHTML = renderHome();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 1: MAIN DASHBOARD (HOME)
+    // -------------------------------------------------------------------------
+    function renderHome() {
+      const today = getTodayISO();
+      const log = getDailyLog(today);
+      const prog = computeGoalProgress();
+      const cd = get2027Countdown();
+      const todayHabitsDone = state.habits.filter(h => log.habits[h.id]).length;
+      const habitPct = state.habits.length ? Math.round((todayHabitsDone / state.habits.length) * 100) : 0;
+      const quote = QUOTES[new Date().getDate() % QUOTES.length];
+      const formattedDate = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+      const upcomingDeadlines = [
+        ...state.academic.deadlines.filter(d => d.status !== 'Completed').map(d => ({ title: d.title, date: d.date, tag: d.category })),
+        ...state.abroad.universities.filter(u => u.deadline).map(u => ({ title: `${u.name} (${u.country})`, date: u.deadline, tag: 'Abroad' }))
+      ].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <!-- Welcome & Theme Hero -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 sm:p-7 shadow-journal washi-tape">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-widest text-sage">${formattedDate}</p>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest mt-1">Welcome back, Vaishnavi 🌿</h2>
+                <p class="text-xs sm:text-sm text-brownMuted mt-1">BBA • National P.G. College, Lucknow • Class of 2028</p>
+              </div>
+              <div class="bg-beige/80 border border-borderWarm rounded-2xl px-4 py-3 text-center sm:text-right shrink-0">
+                <div class="text-2xl font-serif font-bold text-forest">${cd.value}</div>
+                <div class="text-[11px] font-semibold text-brownDark">${cd.label}</div>
+                <div class="text-[10px] text-brownMuted">${cd.sub}</div>
+              </div>
+            </div>
+
+            <!-- Central Theme Banner -->
+            <div class="mt-5 py-2.5 px-4 rounded-2xl bg-forest text-cream text-center tracking-[0.14em] text-[11px] sm:text-xs font-semibold">
+              ${escapeHtml(state.profile.theme)}
+            </div>
+
+            <!-- Personal Statement -->
+            <div class="mt-4 p-4 rounded-2xl bg-cream border border-borderWarm/80">
+              <p class="font-hand text-xl sm:text-2xl text-brownDark leading-snug text-center">
+                "${escapeHtml(state.profile.statement)}"
+              </p>
+            </div>
+          </section>
+
+          <!-- Overall 2027 Progress + 5 Goal Cards -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-serif text-lg font-bold text-forest">Overall 2027 Progress</h3>
+              <span class="text-sm font-bold text-forest">${prog.overall}%</span>
+            </div>
+            <div class="w-full h-3 bg-beige rounded-full overflow-hidden mb-5">
+              <div class="h-full bg-gradient-to-r from-sage to-forest rounded-full transition-all duration-500" style="width:${prog.overall}%"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              ${renderGoalMiniCard('📚', 'Academics & CAT', prog.academicPct, 'academic', 'bg-sageSoft/50')}
+              ${renderGoalMiniCard('✈️', 'Study Abroad', prog.abroadPct, 'abroad', 'bg-pinkSoft/50')}
+              ${renderGoalMiniCard('🗣️', 'Languages', prog.langPct, 'languages', 'bg-beige/80')}
+              ${renderGoalMiniCard('🌿', 'Health & Skin', prog.healthPct, 'health', 'bg-sageSoft/50')}
+              ${renderGoalMiniCard('💰', 'Finance & Growth', prog.financePct, 'finance', 'bg-pinkSoft/50')}
+            </div>
+          </section>
+
+          <!-- Today's Priorities & Habit Snapshot -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Today's Priorities -->
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-lg font-bold text-forest">Today's Top Priorities</h3>
+                <button onclick="switchTab('daily')" class="text-xs font-semibold text-forest underline">Open Daily →</button>
+              </div>
+              <div class="space-y-2.5">
+                ${log.priorities.map(p => `
+                  <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-cream border border-borderWarm/70">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <input type="checkbox" class="journal-check" ${p.status === 'Completed' ? 'checked' : ''} onchange="togglePriorityStatus('${today}', '${p.id}')" />
+                      <span class="text-sm truncate ${p.status === 'Completed' ? 'line-through text-brownMuted' : p.status === 'Skipped' ? 'italic text-brownMuted' : 'text-brownDark'}">${escapeHtml(p.text)}</span>
+                    </div>
+                    <button onclick="cyclePriorityStatus('${today}', '${p.id}')" class="text-[10px] font-semibold px-2 py-1 rounded-lg ${statusBadgeClass(p.status)} shrink-0">${p.status}</button>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- Habit Snapshot + Quote -->
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-serif text-lg font-bold text-forest">Today's Habits</h3>
+                  <button onclick="switchTab('habits')" class="text-xs font-semibold text-forest underline">Tracker →</button>
+                </div>
+                <div class="flex items-center gap-4 mb-4">
+                  <div class="w-16 h-16 rounded-2xl bg-forest text-cream flex flex-col items-center justify-center shrink-0">
+                    <span class="text-lg font-bold">${habitPct}%</span>
+                    <span class="text-[10px] opacity-80">${todayHabitsDone}/${state.habits.length}</span>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-brownDark">${habitPct >= 70 ? 'Lovely momentum today! ✨' : 'Small steps count — zero guilt.'}</p>
+                    <p class="text-xs text-brownMuted mt-0.5">Focus on showing up, not perfection.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-pinkSoft/45 border border-pinkDust/30">
+                <p class="font-hand text-lg text-brownDark leading-snug">“${quote}”</p>
+              </div>
+            </section>
+          </div>
+
+          <!-- Upcoming Deadlines -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <h3 class="font-serif text-lg font-bold text-forest mb-3">Upcoming Deadlines</h3>
+            ${upcomingDeadlines.length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${upcomingDeadlines.map(d => `
+                  <div class="flex items-center justify-between p-3 rounded-2xl bg-cream border border-borderWarm/70">
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold text-brownDark truncate">${escapeHtml(d.title)}</div>
+                      <div class="text-[11px] text-brownMuted">${d.date}</div>
+                    </div>
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-sageSoft text-forest shrink-0">${escapeHtml(d.tag)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<p class="text-sm text-brownMuted">No pending deadlines right now.</p>`}
+          </section>
+
+          <!-- Expandable 2027 Quarterly Roadmap -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal washi-tape washi-sage">
+            <button onclick="toggleRoadmap()" class="w-full flex items-center justify-between text-left">
+              <div>
+                <h3 class="font-serif text-lg font-bold text-forest">2027 Quarterly Roadmap</h3>
+                <p class="text-xs text-brownMuted">Foundation → Development → Positioning → Execution</p>
+              </div>
+              <span class="px-3 py-1 rounded-xl bg-beige text-xs font-semibold text-forest">${roadmapOpen ? 'Hide ▲' : 'Expand ▼'}</span>
+            </button>
+
+            ${roadmapOpen ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+                ${Object.entries(state.roadmap).map(([qKey, qData]) => `
+                  <div class="p-4 rounded-2xl bg-cream border border-borderWarm">
+                    <h4 class="font-serif font-bold text-forest mb-2.5">${escapeHtml(qData.title)}</h4>
+                    <div class="space-y-2">
+                      ${qData.items.map(item => `
+                        <label class="flex items-start gap-2.5 cursor-pointer">
+                          <input type="checkbox" class="journal-check mt-0.5" ${item.done ? 'checked' : ''} onchange="toggleRoadmapItem('${qKey}', '${item.id}')" />
+                          <span class="text-xs sm:text-sm ${item.done ? 'line-through text-brownMuted' : 'text-brownDark'}">${escapeHtml(item.text)}</span>
+                        </label>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderGoalMiniCard(icon, title, pct, targetTab, bgClass) {
+      return `
+        <button onclick="switchTab('${targetTab}')" class="p-3.5 rounded-2xl ${bgClass} border border-borderWarm/80 text-left hover:border-forest transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-lg">${icon}</span>
+            <span class="text-xs font-bold text-forest">${pct}%</span>
+          </div>
+          <div class="text-xs font-bold text-brownDark truncate">${title}</div>
+          <div class="w-full h-1.5 bg-paper rounded-full overflow-hidden mt-2">
+            <div class="h-full bg-forest rounded-full" style="width:${pct}%"></div>
+          </div>
+        </button>
+      `;
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'Completed') return 'bg-sageSoft text-forest';
+      if (status === 'Skipped') return 'bg-pinkSoft text-brownDark';
+      return 'bg-beige text-brownMuted';
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 2: DAILY PLANNER
+    // -------------------------------------------------------------------------
+    function renderDaily() {
+      const log = getDailyLog(selectedDate);
+      const dayOfWeek = new Date(selectedDate + 'T00:00:00').getDay();
+      const focus = WEEKLY_FOCUS[dayOfWeek];
+      const blocks = state.routines[state.routineMode] || [];
+
+      return `
+        <div class="space-y-5 animate-fade">
+          <!-- Date Picker & Reset Header -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-serif text-2xl font-bold text-forest">Daily Planner</h2>
+                <p class="text-xs text-brownMuted">History is automatically saved by date.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="date" value="${selectedDate}" onchange="changeSelectedDate(this.value)" class="px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-semibold text-forest" />
+                <button onclick="confirmResetToday()" class="px-3 py-2 rounded-xl bg-pinkSoft/70 text-brownDark text-xs font-semibold hover:bg-pinkSoft transition">
+                  Reset Day's Checkmarks
+                </button>
+              </div>
+            </div>
+
+            <!-- Weekly Study Focus Banner -->
+            <div class="mt-4 p-4 rounded-2xl bg-sageSoft/55 border border-sage/30 flex items-start gap-3">
+              <span class="text-xl">📌</span>
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-forest">${focus.day}'s Study Focus</div>
+                <div class="font-serif font-bold text-base text-forest">${focus.title}</div>
+                <p class="text-xs text-brownMuted mt-0.5">${focus.desc}</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Priority Tasks -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <h3 class="font-serif text-lg font-bold text-forest mb-3">Daily Priority Tasks</h3>
+            <div class="flex gap-2 mb-3">
+              <input id="newPriorityInput" type="text" placeholder="Add a realistic priority for today..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm focus:outline-none focus:border-forest" />
+              <button onclick="addDailyPriority()" class="px-4 py-2.5 rounded-xl bg-forest text-cream text-sm font-semibold">Add</button>
+            </div>
+            <div class="space-y-2">
+              ${log.priorities.map(p => `
+                <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-cream border border-borderWarm/70">
+                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <input type="checkbox" class="journal-check" ${p.status === 'Completed' ? 'checked' : ''} onchange="togglePriorityStatus('${selectedDate}', '${p.id}')" />
+                    <span class="text-sm ${p.status === 'Completed' ? 'line-through text-brownMuted' : p.status === 'Skipped' ? 'italic text-brownMuted' : 'text-brownDark'}">${escapeHtml(p.text)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="cyclePriorityStatus('${selectedDate}', '${p.id}')" class="text-[10px] font-semibold px-2 py-1 rounded-lg ${statusBadgeClass(p.status)}">${p.status}</button>
+                    <button onclick="deletePriority('${selectedDate}', '${p.id}')" class="text-xs text-brownMuted hover:text-red-700 px-1.5">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Time-Blocked Schedule + Gradual Sleep Shift Helper -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <section class="lg:col-span-2 bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h3 class="font-serif text-lg font-bold text-forest">Time-Blocked Schedule</h3>
+                <div class="flex bg-beige p-1 rounded-xl border border-borderWarm">
+                  <button onclick="setRoutineMode('current')" class="px-3 py-1 rounded-lg text-xs font-semibold ${state.routineMode === 'current' ? 'bg-forest text-cream' : 'text-brownMuted'}">Current (3 AM)</button>
+                  <button onclick="setRoutineMode('target')" class="px-3 py-1 rounded-lg text-xs font-semibold ${state.routineMode === 'target' ? 'bg-forest text-cream' : 'text-brownMuted'}">Target 2027 (1 AM)</button>
+                </div>
+              </div>
+              <div class="space-y-2">
+                ${blocks.map(b => `
+                  <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-cream border border-borderWarm/70">
+                    <input value="${escapeHtml(b.time)}" onchange="updateRoutineBlock('${b.id}', 'time', this.value)" class="w-32 sm:w-36 text-xs font-bold text-forest bg-transparent border-b border-transparent focus:border-sage focus:outline-none" />
+                    <input value="${escapeHtml(b.activity)}" onchange="updateRoutineBlock('${b.id}', 'activity', this.value)" class="flex-1 text-xs sm:text-sm text-brownDark bg-transparent border-b border-transparent focus:border-sage focus:outline-none" />
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- Gradual Sleep Shift Helper & Quick Check-ins -->
+            <div class="space-y-5">
+              <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+                <h3 class="font-serif text-base font-bold text-forest mb-1">🌙 Gradual Sleep Shift</h3>
+                <p class="text-[11px] text-brownMuted mb-3">Shift earlier in 15–30 min steps while keeping ~8 hrs of sleep.</p>
+                <div class="space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="text-brownMuted">Current Bedtime:</span>
+                    <input type="time" value="${state.sleepShift.currentBedtime}" onchange="updateSleepShift('currentBedtime', this.value)" class="px-2 py-1 rounded-lg bg-cream border border-borderWarm font-semibold text-forest" />
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-brownMuted">Next Gentle Step:</span>
+                    <input type="time" value="${state.sleepShift.nextStepTarget}" onchange="updateSleepShift('nextStepTarget', this.value)" class="px-2 py-1 rounded-lg bg-cream border border-borderWarm font-semibold text-forest" />
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-brownMuted">2027 Goal:</span>
+                    <span class="font-bold text-forest">01:00 AM</span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Quick Wellness & Language Sync -->
+              <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+                <h3 class="font-serif text-base font-bold text-forest mb-3">Quick Daily Sync</h3>
+                <div class="space-y-2 text-xs">
+                  <label class="flex items-center gap-2.5"><input type="checkbox" class="journal-check" ${log.meals.breakfast ? 'checked' : ''} onchange="toggleDailyMeal('${selectedDate}', 'breakfast')" /> <span>Ate Breakfast 🥣</span></label>
+                  <label class="flex items-center gap-2.5"><input type="checkbox" class="journal-check" ${log.habits.h_study ? 'checked' : ''} onchange="toggleHabit('${selectedDate}', 'h_study')" /> <span>Focused Study Block 📖</span></label>
+                  <label class="flex items-center gap-2.5"><input type="checkbox" class="journal-check" ${log.habits.h_eng ? 'checked' : ''} onchange="toggleHabit('${selectedDate}', 'h_eng')" /> <span>English Practice 🇬🇧</span></label>
+                  <label class="flex items-center gap-2.5"><input type="checkbox" class="journal-check" ${log.habits.h_fr ? 'checked' : ''} onchange="toggleHabit('${selectedDate}', 'h_fr')" /> <span>French Practice 🇫🇷</span></label>
+                  <label class="flex items-center gap-2.5"><input type="checkbox" class="journal-check" ${log.habits.h_gym ? 'checked' : ''} onchange="toggleHabit('${selectedDate}', 'h_gym')" /> <span>Gym / Movement 💪</span></label>
+                  <div class="pt-2 flex items-center justify-between">
+                    <span class="font-semibold text-brownDark">💧 Water: ${log.water} glasses</span>
+                    <div class="flex gap-1">
+                      <button onclick="adjustWater('${selectedDate}', -1)" class="w-7 h-7 rounded-lg bg-beige font-bold">-</button>
+                      <button onclick="adjustWater('${selectedDate}', 1)" class="w-7 h-7 rounded-lg bg-forest text-cream font-bold">+</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <!-- Sunday Weekly Reset Checklist -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <h3 class="font-serif text-lg font-bold text-forest mb-1">🧺 Sunday Weekly Reset Checklist</h3>
+            <p class="text-xs text-brownMuted mb-3">A calm reset to review your week without stress.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+              ${[
+                ['plan', 'Weekly planning'],
+                ['pending', 'Pending-task review'],
+                ['cat', 'CAT progress review'],
+                ['lang', 'Language review (English & French)'],
+                ['health', 'Health & sleep review'],
+                ['finance', 'Financial & savings review'],
+                ['nextWeek', 'Plan priorities for upcoming week']
+              ].map(([k, label]) => `
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-cream border border-borderWarm/60 cursor-pointer">
+                  <input type="checkbox" class="journal-check" ${log.sundayReset[k] ? 'checked' : ''} onchange="toggleSundayReset('${selectedDate}', '${k}')" />
+                  <span class="${log.sundayReset[k] ? 'line-through text-brownMuted' : 'text-brownDark'}">${label}</span>
+                </label>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Daily Notes & Reflections -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <h3 class="font-serif text-lg font-bold text-forest mb-2">Journal Notes & Reflections</h3>
+            <textarea rows="3" onchange="updateDailyNotes('${selectedDate}', this.value)" placeholder="How did today feel? One small win you're proud of..." class="w-full p-3.5 rounded-2xl bg-cream border border-borderWarm text-sm text-brownDark focus:outline-none focus:border-forest">${escapeHtml(log.notes)}</textarea>
+          </section>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 3: HABIT TRACKER (DAILY / WEEKLY / MONTHLY)
+    // -------------------------------------------------------------------------
+    function renderHabits() {
+      const today = getTodayISO();
+      const log = getDailyLog(today);
+      const doneToday = state.habits.filter(h => log.habits[h.id]).length;
+      const pctToday = state.habits.length ? Math.round((doneToday / state.habits.length) * 100) : 0;
+
+      // Build last 7 days array
+      const last7 = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        last7.push({ iso, label: d.toLocaleDateString('en-IN', { weekday: 'short' }), dayNum: d.getDate() });
+      }
+
+      // Monthly calendar days
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      return `
+        <div class="space-y-5 animate-fade">
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-serif text-2xl font-bold text-forest">Habit Tracker</h2>
+                <p class="text-xs text-brownMuted">Consistency over perfection. Missed a day? Just start fresh today.</p>
+              </div>
+              <div class="flex bg-beige p-1 rounded-xl border border-borderWarm self-start">
+                <button onclick="setHabitView('daily')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${habitViewMode === 'daily' ? 'bg-forest text-cream' : 'text-brownMuted'}">Daily</button>
+                <button onclick="setHabitView('weekly')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${habitViewMode === 'weekly' ? 'bg-forest text-cream' : 'text-brownMuted'}">Weekly</button>
+                <button onclick="setHabitView('monthly')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${habitViewMode === 'monthly' ? 'bg-forest text-cream' : 'text-brownMuted'}">Monthly</button>
+              </div>
+            </div>
+
+            <!-- Guilt-free consistency bar -->
+            <div class="mt-4 p-4 rounded-2xl bg-sageSoft/45 border border-sage/30 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-forest">Today's Completion: ${pctToday}% (${doneToday}/${state.habits.length})</div>
+                <div class="text-xs text-brownMuted mt-0.5">${pctToday === 0 ? 'Fresh start energy! Pick just 1 easy habit to begin.' : 'Every checkmark is a vote for your 2028 self.'}</div>
+              </div>
+              <span class="text-2xl">🌱</span>
+            </div>
+          </section>
+
+          ${habitViewMode === 'daily' ? `
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${state.habits.map(h => `
+                  <div class="flex items-center justify-between p-3.5 rounded-2xl bg-cream border border-borderWarm/70">
+                    <label class="flex items-center gap-3 cursor-pointer flex-1">
+                      <input type="checkbox" class="journal-check" ${log.habits[h.id] ? 'checked' : ''} onchange="toggleHabit('${today}', '${h.id}')" />
+                      <span class="text-base">${escapeHtml(h.icon || '✨')}</span>
+                      <span class="text-sm font-medium ${log.habits[h.id] ? 'line-through text-brownMuted' : 'text-brownDark'}">${escapeHtml(h.name)}</span>
+                    </label>
+                    <button onclick="deleteHabit('${h.id}')" class="text-xs text-brownMuted hover:text-red-700 px-2" title="Remove habit">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Add custom habit -->
+              <div class="mt-4 pt-4 border-t border-borderWarm flex gap-2">
+                <input id="newHabitName" type="text" placeholder="Add a custom habit..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm focus:outline-none focus:border-forest" />
+                <button onclick="addCustomHabit()" class="px-4 py-2.5 rounded-xl bg-forest text-cream text-sm font-semibold">Add Habit</button>
+              </div>
+            </section>
+          ` : ''}
+
+          ${habitViewMode === 'weekly' ? `
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[520px]">
+                <thead>
+                  <tr class="border-b border-borderWarm text-xs text-brownMuted">
+                    <th class="py-2 pr-3 font-semibold">Habit</th>
+                    ${last7.map(d => `<th class="py-2 text-center font-semibold">${d.label}<br><span class="text-[10px]">${d.dayNum}</span></th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-borderWarm/50">
+                  ${state.habits.map(h => `
+                    <tr>
+                      <td class="py-2.5 pr-3 text-xs sm:text-sm font-medium text-brownDark">${h.icon} ${escapeHtml(h.name)}</td>
+                      ${last7.map(d => {
+                        const checked = !!(state.dailyLogs[d.iso]?.habits?.[h.id]);
+                        return `<td class="py-2.5 text-center"><input type="checkbox" class="journal-check" ${checked ? 'checked' : ''} onchange="toggleHabit('${d.iso}', '${h.id}')" /></td>`;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </section>
+          ` : ''}
+
+          ${habitViewMode === 'monthly' ? `
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+              <h3 class="font-serif text-lg font-bold text-forest mb-3">${now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })} — Consistency Calendar</h3>
+              <div class="grid grid-cols-7 gap-2">
+                ${Array.from({ length: daysInMonth }, (_, i) => {
+                  const dayNum = i + 1;
+                  const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+                  const dayHabits = state.dailyLogs[iso]?.habits || {};
+                  const count = state.habits.filter(h => dayHabits[h.id]).length;
+                  const pct = state.habits.length ? Math.round((count / state.habits.length) * 100) : 0;
+                  const bg = pct >= 75 ? 'bg-forest text-cream' : pct >= 35 ? 'bg-sageSoft text-forest' : pct > 0 ? 'bg-pinkSoft text-brownDark' : 'bg-cream text-brownMuted';
+                  return `
+                    <div onclick="changeSelectedDate('${iso}'); switchTab('daily')" class="p-2 rounded-xl border border-borderWarm/70 text-center cursor-pointer hover:border-forest transition ${bg}">
+                      <div class="text-xs font-bold">${dayNum}</div>
+                      <div class="text-[10px] opacity-85">${pct}%</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 4: ACADEMIC & CAT DASHBOARD
+    // -------------------------------------------------------------------------
+    function renderAcademic() {
+      const sections = ['QA', 'DILR', 'VARC'];
+      const catDone = state.academic.catSyllabus.filter(t => t.status === 'Completed' || t.status === 'Revised').length;
+      const catPct = state.academic.catSyllabus.length ? Math.round((catDone / state.academic.catSyllabus.length) * 100) : 0;
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <!-- CAT Overview -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-serif text-2xl font-bold text-forest">Academics & CAT 2027</h2>
+                <p class="text-xs text-brownMuted">Target: Complete CAT syllabus by 31 March 2027 • BBA CGPA 9.0–9.5</p>
+              </div>
+              <div class="flex items-center gap-3 bg-beige/80 px-4 py-2.5 rounded-2xl border border-borderWarm">
+                <div>
+                  <div class="text-[11px] text-brownMuted font-semibold">Practice Questions</div>
+                  <div class="text-xl font-serif font-bold text-forest">${state.academic.practiceQuestionsTotal}</div>
+                </div>
+                <div class="flex gap-1">
+                  <button onclick="addPracticeQuestions(10)" class="px-2.5 py-1.5 rounded-xl bg-forest text-cream text-xs font-semibold">+10</button>
+                  <button onclick="addPracticeQuestions(25)" class="px-2.5 py-1.5 rounded-xl bg-sage text-cream text-xs font-semibold">+25</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>CAT Syllabus Completion</span>
+                <span class="text-forest">${catPct}% (${catDone}/${state.academic.catSyllabus.length})</span>
+              </div>
+              <div class="w-full h-2.5 bg-beige rounded-full overflow-hidden">
+                <div class="h-full bg-forest rounded-full" style="width:${catPct}%"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- CAT Syllabus by Section -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <h3 class="font-serif text-lg font-bold text-forest mb-3">CAT Syllabus Tracker</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${sections.map(sec => `
+                <div class="p-4 rounded-2xl bg-cream border border-borderWarm">
+                  <h4 class="font-bold text-sm text-forest mb-2.5">${sec === 'QA' ? 'Quantitative Aptitude' : sec}</h4>
+                  <div class="space-y-2">
+                    ${state.academic.catSyllabus.filter(t => t.section === sec).map(t => `
+                      <div class="p-2.5 rounded-xl bg-paper border border-borderWarm/70">
+                        <div class="text-xs font-semibold text-brownDark mb-1.5">${escapeHtml(t.topic)}</div>
+                        <select onchange="updateCatTopicStatus('${t.id}', this.value)" class="w-full text-[11px] font-semibold px-2 py-1 rounded-lg bg-beige text-forest">
+                          ${['Not Started', 'In Progress', 'Completed', 'Revised'].map(st => `<option value="${st}" ${t.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Add CAT Topic -->
+            <div class="mt-4 pt-4 border-t border-borderWarm flex flex-col sm:flex-row gap-2">
+              <select id="newCatSec" class="px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-semibold text-forest">
+                <option value="QA">QA</option>
+                <option value="DILR">DILR</option>
+                <option value="VARC">VARC</option>
+              </select>
+              <input id="newCatTopic" type="text" placeholder="Add a CAT topic..." class="flex-1 px-3.5 py-2 rounded-xl bg-cream border border-borderWarm text-sm" />
+              <button onclick="addCatTopic()" class="px-4 py-2 rounded-xl bg-forest text-cream text-sm font-semibold">Add Topic</button>
+            </div>
+          </section>
+
+          <!-- Mock Test Performance History -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <h3 class="font-serif text-lg font-bold text-forest mb-3">Mock Test History & Mistake Analysis</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 mb-4">
+              <input id="mockName" type="text" placeholder="Mock Name" class="col-span-2 px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+              <input id="mockQA" type="number" placeholder="QA" class="px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+              <input id="mockDILR" type="number" placeholder="DILR" class="px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+              <input id="mockVARC" type="number" placeholder="VARC" class="px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+              <input id="mockPct" type="number" placeholder="%ile" class="px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+              <input id="mockNotes" type="text" placeholder="Mistake analysis & revision notes..." class="col-span-2 sm:col-span-5 px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+              <button onclick="addMockTest()" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-forest text-cream text-xs font-semibold">Log Mock</button>
+            </div>
+
+            <!-- Visual Percentile Bar Trend -->
+            ${state.academic.mocks.length ? `
+              <div class="flex items-end gap-2 h-24 p-3 rounded-2xl bg-cream border border-borderWarm mb-4 overflow-x-auto">
+                ${state.academic.mocks.map(m => `
+                  <div class="flex flex-col items-center justify-end h-full min-w-[48px]">
+                    <span class="text-[10px] font-bold text-forest mb-1">${m.percentile}%</span>
+                    <div class="w-7 bg-gradient-to-t from-forest to-sage rounded-t-lg" style="height:${Math.max(12, Math.min(100, m.percentile))}%"></div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="space-y-2.5">
+              ${state.academic.mocks.map(m => `
+                <div class="p-3.5 rounded-2xl bg-cream border border-borderWarm/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold text-forest">${escapeHtml(m.name)} <span class="text-xs font-normal text-brownMuted">(${m.date})</span></div>
+                    <div class="text-xs text-brownDark mt-0.5">QA: <b>${m.qa}</b> • DILR: <b>${m.dilr}</b> • VARC: <b>${m.varc}</b> • Overall: <b class="text-forest">${m.percentile}%ile</b></div>
+                    <div class="text-xs text-brownMuted mt-1">📝 ${escapeHtml(m.notes)}</div>
+                  </div>
+                  <button onclick="deleteMock('${m.id}')" class="text-xs text-brownMuted hover:text-red-700 self-end sm:self-center">Remove</button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- BBA Subjects, Deadlines & CGPA -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+              <h3 class="font-serif text-lg font-bold text-forest mb-3">BBA Subject Progress</h3>
+              <div class="space-y-3">
+                ${state.academic.bbaSubjects.map(b => `
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                      <span>${escapeHtml(b.name)}</span>
+                      <span class="text-forest">${b.progress}%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="${b.progress}" onchange="updateBbaProgress('${b.id}', this.value)" class="w-full accent-forest" />
+                  </div>
+                `).join('')}
+              </div>
+
+              <h4 class="font-serif text-base font-bold text-forest mt-5 mb-2">Semester-wise CGPA (Target: 9.0–9.5)</h4>
+              <div class="grid grid-cols-2 gap-2">
+                ${state.academic.cgpa.map((c, idx) => `
+                  <div class="p-2.5 rounded-xl bg-cream border border-borderWarm flex items-center justify-between">
+                    <span class="text-xs font-bold text-brownDark">${c.sem}</span>
+                    <input type="number" step="0.1" max="10" value="${c.score}" placeholder="9.5" onchange="updateCgpa(${idx}, this.value)" class="w-14 text-right text-xs font-bold text-forest bg-paper px-2 py-1 rounded-lg border border-borderWarm" />
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+              <h3 class="font-serif text-lg font-bold text-forest mb-3">Assignments & Exam Deadlines</h3>
+              <div class="flex flex-col gap-2 mb-3">
+                <input id="newDeadlineTitle" type="text" placeholder="Assignment or exam title..." class="px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+                <div class="flex gap-2">
+                  <input id="newDeadlineDate" type="date" class="flex-1 px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+                  <button onclick="addDeadline()" class="px-4 py-2 rounded-xl bg-forest text-cream text-xs font-semibold">Add</button>
+                </div>
+              </div>
+              <div class="space-y-2">
+                ${state.academic.deadlines.map(d => `
+                  <div class="flex items-center justify-between p-3 rounded-2xl bg-cream border border-borderWarm/70">
+                    <div>
+                      <div class="text-xs font-bold ${d.status === 'Completed' ? 'line-through text-brownMuted' : 'text-brownDark'}">${escapeHtml(d.title)}</div>
+                      <div class="text-[11px] text-brownMuted">${d.date}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="cycleDeadlineStatus('${d.id}')" class="text-[10px] font-semibold px-2 py-1 rounded-lg ${statusBadgeClass(d.status)}">${d.status}</button>
+                      <button onclick="deleteDeadline('${d.id}')" class="text-xs text-brownMuted px-1">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 5: STUDY ABROAD & CAREER (2028 INTAKE)
+    // -------------------------------------------------------------------------
+    function renderAbroad() {
+      const doneCount = state.abroad.readiness.filter(r => r.done).length;
+      const pct = state.abroad.readiness.length ? Math.round((doneCount / state.abroad.readiness.length) * 100) : 0;
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal washi-tape">
+            <h2 class="font-serif text-2xl font-bold text-forest">Study Abroad 2028 — Marketing & Brand Management</h2>
+            <p class="text-xs text-brownMuted mt-1">
+              Target Destinations: <b>England, France, Japan</b> • Fresh-graduate programmes: <b>MiM, MSc Marketing, MSc Management, MSc International Business</b> accepting 3-year Indian BBA.
+            </p>
+            <div class="mt-4">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Application & Portfolio Readiness</span>
+                <span class="text-forest">${pct}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-beige rounded-full overflow-hidden">
+                <div class="h-full bg-forest rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Application & Marketing Portfolio Checklist -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <h3 class="font-serif text-lg font-bold text-forest mb-3">CV, SOP & Marketing Portfolio Checklist</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${state.abroad.readiness.map(r => `
+                <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-cream border border-borderWarm/70 cursor-pointer">
+                  <input type="checkbox" class="journal-check" ${r.done ? 'checked' : ''} onchange="toggleAbroadReadiness('${r.id}')" />
+                  <span class="text-xs sm:text-sm ${r.done ? 'line-through text-brownMuted' : 'text-brownDark'}">${escapeHtml(r.title)}</span>
+                </label>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- University Shortlist & Country Comparison -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <h3 class="font-serif text-lg font-bold text-forest mb-3">University Shortlist & Scholarship Tracker</h3>
+            <div class="space-y-3 mb-5">
+              ${state.abroad.universities.map(u => `
+                <div class="p-4 rounded-2xl bg-cream border border-borderWarm">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sageSoft text-forest">${escapeHtml(u.country)}</span>
+                      <h4 class="font-serif font-bold text-base text-forest mt-1">${escapeHtml(u.name)} — <span class="font-sans text-xs font-semibold text-brownDark">${escapeHtml(u.programme)}</span></h4>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <select onchange="updateUniStatus('${u.id}', this.value)" class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-paper border border-borderWarm text-forest">
+                        ${['Researching', 'Shortlisted', 'In Progress', 'Applied'].map(s => `<option value="${s}" ${u.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                      </select>
+                      <button onclick="deleteUni('${u.id}')" class="text-xs text-brownMuted hover:text-red-700">✕</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-3 text-xs text-brownMuted">
+                    <div>🎓 <b>3-yr BBA:</b> ${escapeHtml(u.bba3yr)}</div>
+                    <div>🏆 <b>Scholarship:</b> ${escapeHtml(u.scholarship)}</div>
+                    <div>📅 <b>Deadline:</b> ${escapeHtml(u.deadline)}</div>
+                    <div>📝 <b>Exam:</b> ${escapeHtml(u.exam)}</div>
+                    <div class="sm:col-span-2">💶 <b>Est. Cost:</b> ${escapeHtml(u.cost)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Add University Form -->
+            <div class="p-4 rounded-2xl bg-beige/60 border border-borderWarm">
+              <h4 class="text-xs font-bold text-forest uppercase tracking-wider mb-2.5">Add University to Shortlist</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="uniCountry" class="px-3 py-2 rounded-xl bg-paper border border-borderWarm text-xs font-semibold">
+                  <option>England</option><option>France</option><option>Japan</option><option>Other</option>
+                </select>
+                <input id="uniName" type="text" placeholder="University Name" class="px-3 py-2 rounded-xl bg-paper border border-borderWarm text-xs" />
+                <input id="uniProg" type="text" placeholder="Programme (e.g. MSc Marketing)" class="px-3 py-2 rounded-xl bg-paper border border-borderWarm text-xs" />
+                <input id="uniSchol" type="text" placeholder="Scholarship & Deadline" class="px-3 py-2 rounded-xl bg-paper border border-borderWarm text-xs" />
+                <input id="uniCost" type="text" placeholder="Est. Tuition & Living" class="px-3 py-2 rounded-xl bg-paper border border-borderWarm text-xs" />
+                <button onclick="addUniversity()" class="px-4 py-2 rounded-xl bg-forest text-cream text-xs font-semibold">Add University</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 6: LANGUAGE DASHBOARD (ENGLISH & FRENCH)
+    // -------------------------------------------------------------------------
+    function renderLanguages() {
+      const today = getTodayISO();
+      const log = getDailyLog(today);
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-serif text-2xl font-bold text-forest">Languages & Communication</h2>
+                <p class="text-xs text-brownMuted">English Fluency & French A2 (Stretch B1) by Dec 2027</p>
+              </div>
+              <div class="flex bg-beige p-1 rounded-xl border border-borderWarm">
+                <button onclick="setLangSubTab('English')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold ${langSubTab === 'English' ? 'bg-forest text-cream' : 'text-brownMuted'}">🇬🇧 English</button>
+                <button onclick="setLangSubTab('French')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold ${langSubTab === 'French' ? 'bg-forest text-cream' : 'text-brownMuted'}">🇫🇷 French</button>
+              </div>
+            </div>
+
+            ${langSubTab === 'English' ? `
+              <div class="mt-5 p-4 rounded-2xl bg-cream border border-borderWarm">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-serif font-bold text-forest">Daily English Routine (25 mins)</h3>
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sageSoft text-forest">Resource: BBC Learning English</span>
+                </div>
+                <div class="space-y-2.5 text-sm">
+                  <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="journal-check" ${log.languages.engRead ? 'checked' : ''} onchange="toggleLangDaily('${today}', 'engRead')" /> <span>10 mins reading aloud</span></label>
+                  <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="journal-check" ${log.languages.engSpeak ? 'checked' : ''} onchange="toggleLangDaily('${today}', 'engSpeak')" /> <span>10 mins speaking on a topic (no mental translation)</span></label>
+                  <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="journal-check" ${log.languages.engVocab ? 'checked' : ''} onchange="toggleLangDaily('${today}', 'engVocab')" /> <span>5 mins vocabulary & expressions</span></label>
+                </div>
+              </div>
+            ` : `
+              <div class="mt-5 space-y-4">
+                <div class="p-4 rounded-2xl bg-cream border border-borderWarm">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 class="font-serif font-bold text-forest">Daily French Routine (20 mins)</h3>
+                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-pinkSoft text-brownDark">TV5MONDE & Duolingo</span>
+                  </div>
+                  <div class="space-y-2.5 text-sm">
+                    <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="journal-check" ${log.languages.frLesson ? 'checked' : ''} onchange="toggleLangDaily('${today}', 'frLesson')" /> <span>10 mins structured lessons</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="journal-check" ${log.languages.frVocab ? 'checked' : ''} onchange="toggleLangDaily('${today}', 'frVocab')" /> <span>5 mins vocabulary</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="journal-check" ${log.languages.frPronounce ? 'checked' : ''} onchange="toggleLangDaily('${today}', 'frPronounce')" /> <span>5 mins pronunciation & speaking</span></label>
+                  </div>
+                </div>
+
+                <!-- French Level Progression -->
+                <div class="p-4 rounded-2xl bg-sageSoft/40 border border-sage/30">
+                  <div class="text-xs font-bold text-forest mb-2">French Proficiency Progression</div>
+                  <div class="grid grid-cols-4 gap-2">
+                    ${['Beginner', 'A1', 'A2', 'B1'].map(lvl => `
+                      <button onclick="setFrenchLevel('${lvl}')" class="py-2 rounded-xl text-xs font-bold border transition ${state.languages.frenchLevel === lvl ? 'bg-forest text-cream border-forest' : 'bg-paper text-brownDark border-borderWarm'}">${lvl}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            `}
+          </section>
+
+          <!-- Vocabulary Log -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <h3 class="font-serif text-lg font-bold text-forest mb-3">${langSubTab} Vocabulary Notebook</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+              <input id="vocabWord" type="text" placeholder="Word / Expression" class="px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+              <input id="vocabMeaning" type="text" placeholder="Meaning" class="px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+              <button onclick="addVocab()" class="px-4 py-2 rounded-xl bg-forest text-cream text-xs font-semibold">Save Word</button>
+            </div>
+            <div class="space-y-2">
+              ${state.languages.vocab.filter(v => v.lang === langSubTab).map(v => `
+                <div class="p-3 rounded-2xl bg-cream border border-borderWarm/70 flex justify-between items-start gap-2">
+                  <div>
+                    <div class="text-sm font-bold text-forest">${escapeHtml(v.word)}</div>
+                    <div class="text-xs text-brownDark">${escapeHtml(v.meaning)}</div>
+                  </div>
+                  <button onclick="deleteVocab('${v.id}')" class="text-xs text-brownMuted">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 7: HEALTH, FITNESS & SKINCARE
+    // -------------------------------------------------------------------------
+    function renderHealth() {
+      const today = getTodayISO();
+      const log = getDailyLog(today);
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <h2 class="font-serif text-2xl font-bold text-forest">Health, Fitness & Skincare</h2>
+            <p class="text-xs text-brownMuted mt-1">Sustainable nourishment, daily movement, hydration, and gentle skincare — zero crash dieting.</p>
+          </section>
+
+          <!-- Nutrition & Hydration -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+              <h3 class="font-serif text-lg font-bold text-forest mb-3">🥗 Today's Nutrition & Water</h3>
+              <div class="space-y-2.5 text-sm mb-4">
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-pinkSoft/40 border border-pinkDust/30 cursor-pointer">
+                  <input type="checkbox" class="journal-check" ${log.meals.breakfast ? 'checked' : ''} onchange="toggleDailyMeal('${today}', 'breakfast')" />
+                  <span class="font-semibold text-forest">Breakfast (Priority!) 🥣</span>
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="flex items-center gap-2"><input type="checkbox" class="journal-check" ${log.meals.lunch ? 'checked' : ''} onchange="toggleDailyMeal('${today}', 'lunch')" /> <span>Lunch</span></label>
+                  <label class="flex items-center gap-2"><input type="checkbox" class="journal-check" ${log.meals.dinner ? 'checked' : ''} onchange="toggleDailyMeal('${today}', 'dinner')" /> <span>Dinner</span></label>
+                  <label class="flex items-center gap-2"><input type="checkbox" class="journal-check" ${log.meals.fruitsVeg ? 'checked' : ''} onchange="toggleDailyMeal('${today}', 'fruitsVeg')" /> <span>Fruits & Veggies</span></label>
+                  <label class="flex items-center gap-2"><input type="checkbox" class="journal-check" ${log.meals.balanced ? 'checked' : ''} onchange="toggleDailyMeal('${today}', 'balanced')" /> <span>Balanced Meals</span></label>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-cream border border-borderWarm mb-3">
+                <span class="text-xs font-bold text-forest">💧 Water Intake: ${log.water} / 8 glasses</span>
+                <div class="flex gap-1.5">
+                  <button onclick="adjustWater('${today}', -1)" class="w-8 h-8 rounded-xl bg-beige font-bold">-</button>
+                  <button onclick="adjustWater('${today}', 1)" class="w-8 h-8 rounded-xl bg-forest text-cream font-bold">+</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-cream border border-borderWarm">
+                <span class="text-xs text-brownMuted">🍟 Junk food check-in (gentle awareness): <b>${log.meals.junkCount || 0}</b></span>
+                <div class="flex gap-1.5">
+                  <button onclick="adjustJunk('${today}', -1)" class="w-7 h-7 rounded-lg bg-beige font-bold">-</button>
+                  <button onclick="adjustJunk('${today}', 1)" class="w-7 h-7 rounded-lg bg-pinkDust text-cream font-bold">+</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Simple Skincare (Dry & Pigmentation-Prone) -->
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+              <h3 class="font-serif text-lg font-bold text-forest mb-1">🧴 Simple Skincare Routine</h3>
+              <p class="text-[11px] text-brownMuted mb-3">Gentle & consistent for dry, pigmentation-prone skin.</p>
+              <div class="space-y-3 text-xs sm:text-sm">
+                <div class="p-3 rounded-2xl bg-cream border border-borderWarm">
+                  <div class="font-bold text-forest mb-2">☀️ Morning</div>
+                  <div class="space-y-1.5">
+                    <label class="flex items-center gap-2"><input type="checkbox" class="journal-check" ${log.skincare.amCleanse ? 'checked' : ''} onchange="toggleSkincare('${today}', 'amCleanse')" /> <span>Gentle cleanse / water rinse</span></label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="journal-check" ${log.skincare.amMoist ? 'checked' : ''} onchange="toggleSkincare('${today}', 'amMoist')" /> <span>Moisturiser</span></label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="journal-check" ${log.skincare.amSpf ? 'checked' : ''} onchange="toggleSkincare('${today}', 'amSpf')" /> <span>Broad-spectrum SPF 30–50</span></label>
+                  </div>
+                </div>
+                <div class="p-3 rounded-2xl bg-cream border border-borderWarm">
+                  <div class="font-bold text-forest mb-2">🌙 Night</div>
+                  <div class="space-y-1.5">
+                    <label class="flex items-center gap-2"><input type="checkbox" class="journal-check" ${log.skincare.pmCleanse ? 'checked' : ''} onchange="toggleSkincare('${today}', 'pmCleanse')" /> <span>Gentle cleanser</span></label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="journal-check" ${log.skincare.pmMoist ? 'checked' : ''} onchange="toggleSkincare('${today}', 'pmMoist')" /> <span>Moisturiser</span></label>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Gym Logs & Optional Weight Tracker -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+              <h3 class="font-serif text-lg font-bold text-forest mb-3">💪 Gym & Movement Log</h3>
+              <div class="flex gap-2 mb-3">
+                <input id="workoutType" type="text" placeholder="Workout (e.g. Upper body / Rest day)" class="flex-1 px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+                <input id="workoutDur" type="number" placeholder="Mins" value="60" class="w-16 px-2 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+                <button onclick="addWorkout()" class="px-3.5 py-2 rounded-xl bg-forest text-cream text-xs font-semibold">Log</button>
+              </div>
+              <div class="space-y-2">
+                ${state.health.workouts.slice(0, 5).map(w => `
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-cream border border-borderWarm/70 text-xs">
+                    <span><b>${escapeHtml(w.type)}</b> (${w.duration} mins)</span>
+                    <span class="text-brownMuted">${w.date}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-serif text-lg font-bold text-forest">⚖️ Optional Weight Log</h3>
+                <button onclick="toggleWeightVisibility()" class="text-xs font-semibold text-forest underline">${state.health.showWeightTracker ? 'Hide' : 'Show'}</button>
+              </div>
+              ${state.health.showWeightTracker ? `
+                <p class="text-[11px] text-brownMuted mb-3">${escapeHtml(state.health.weightGoalNote)}</p>
+                <div class="flex gap-2 mb-3">
+                  <input id="newWeightKg" type="number" step="0.1" placeholder="Weight (kg)" class="flex-1 px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+                  <button onclick="addWeightLog()" class="px-4 py-2 rounded-xl bg-forest text-cream text-xs font-semibold">Log</button>
+                </div>
+                <div class="space-y-1.5">
+                  ${state.health.weightLogs.slice(-4).reverse().map(w => `
+                    <div class="flex justify-between text-xs p-2 rounded-xl bg-cream">
+                      <span class="text-brownMuted">${w.date}</span>
+                      <span class="font-bold text-forest">${w.kg} kg</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<p class="text-xs text-brownMuted">Weight tracker hidden — focus on energy, strength & nourishment.</p>`}
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 8: FINANCE & PERSONAL GROWTH
+    // -------------------------------------------------------------------------
+    function renderFinance() {
+      const income = Number(state.finance.monthlyIncome || 0);
+      const totalExp = state.finance.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const savings = Math.max(0, income - totalExp);
+      const savPct = income > 0 ? Math.round((savings / income) * 100) : 0;
+      const projected2027 = savings * 12;
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <!-- Finance Summary -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <h2 class="font-serif text-2xl font-bold text-forest mb-1">Finance & Personal Growth</h2>
+            <p class="text-xs text-brownMuted mb-4">Building financial independence & your 2028 study abroad fund (₹ INR).</p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+              <div class="p-3.5 rounded-2xl bg-cream border border-borderWarm">
+                <div class="text-[11px] text-brownMuted">Monthly Income</div>
+                <input type="number" value="${income}" onchange="updateIncome(this.value)" class="w-full text-lg font-serif font-bold text-forest bg-transparent focus:outline-none" />
+              </div>
+              <div class="p-3.5 rounded-2xl bg-cream border border-borderWarm">
+                <div class="text-[11px] text-brownMuted">Expenses</div>
+                <div class="text-lg font-serif font-bold text-brownDark">₹${totalExp.toLocaleString('en-IN')}</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-sageSoft/55 border border-sage/30">
+                <div class="text-[11px] text-forest">Monthly Savings</div>
+                <div class="text-lg font-serif font-bold text-forest">₹${savings.toLocaleString('en-IN')} (${savPct}%)</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-pinkSoft/50 border border-pinkDust/30">
+                <div class="text-[11px] text-brownDark">Est. 2027 Abroad Fund</div>
+                <div class="text-lg font-serif font-bold text-forest">₹${projected2027.toLocaleString('en-IN')}</div>
+              </div>
+            </div>
+
+            <!-- Add Expense -->
+            <div class="flex flex-col sm:flex-row gap-2 mb-3">
+              <input id="expTitle" type="text" placeholder="Expense description..." class="flex-1 px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+              <input id="expAmount" type="number" placeholder="₹ Amount" class="w-full sm:w-28 px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+              <button onclick="addExpense()" class="px-4 py-2 rounded-xl bg-forest text-cream text-xs font-semibold">Add Expense</button>
+            </div>
+
+            <div class="space-y-2">
+              ${state.finance.expenses.map(e => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-cream border border-borderWarm/70 text-xs">
+                  <span><b>${escapeHtml(e.title)}</b> <span class="text-brownMuted">(${e.date})</span></span>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-brownDark">₹${Number(e.amount).toLocaleString('en-IN')}</span>
+                    <button onclick="deleteExpense('${e.id}')" class="text-brownMuted">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Reading Tracker & Screen-Time -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+              <h3 class="font-serif text-lg font-bold text-forest mb-3">📚 Reading Tracker</h3>
+              <div class="flex gap-2 mb-3">
+                <input id="bookTitle" type="text" placeholder="Book title..." class="flex-1 px-3 py-2 rounded-xl bg-cream border border-borderWarm text-xs" />
+                <button onclick="addBook()" class="px-3.5 py-2 rounded-xl bg-forest text-cream text-xs font-semibold">Add</button>
+              </div>
+              <div class="space-y-2.5">
+                ${state.finance.books.map(b => `
+                  <div class="p-3 rounded-2xl bg-cream border border-borderWarm/70">
+                    <div class="flex justify-between text-xs font-bold text-forest mb-1">
+                      <span>${escapeHtml(b.title)}</span>
+                      <span>${b.progress}%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="${b.progress}" onchange="updateBookProgress('${b.id}', this.value)" class="w-full accent-forest" />
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+              <h3 class="font-serif text-lg font-bold text-forest mb-2">📵 Screen-Time & Personal Growth</h3>
+              <textarea rows="3" onchange="updateScreenTimeNote(this.value)" class="w-full p-3 rounded-2xl bg-cream border border-borderWarm text-xs text-brownDark mb-3">${escapeHtml(state.finance.screenTimeNote)}</textarea>
+              <div class="space-y-2">
+                ${state.finance.personalGoals.map(g => `
+                  <label class="flex items-center gap-2.5 text-xs sm:text-sm cursor-pointer">
+                    <input type="checkbox" class="journal-check" ${g.done ? 'checked' : ''} onchange="togglePersonalGoal('${g.id}')" />
+                    <span class="${g.done ? 'line-through text-brownMuted' : 'text-brownDark'}">${escapeHtml(g.text)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 9: MONTHLY REVIEW & 2027 YEARLY REPORT
+    // -------------------------------------------------------------------------
+    function renderReview() {
+      const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const mKey = `2027-${String(reviewMonth + 1).padStart(2, '0')}`;
+      if (!state.monthlyReviews[mKey]) {
+        state.monthlyReviews[mKey] = { accomplished: '', missed: '', achievement: '', challenge: '', nextPriorities: '' };
+      }
+      const rev = state.monthlyReviews[mKey];
+      const prog = computeGoalProgress();
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-serif text-2xl font-bold text-forest">Reviews & 2027 Report</h2>
+                <p class="text-xs text-brownMuted">Reflect calmly, celebrate wins, and adjust gently.</p>
+              </div>
+              <div class="flex bg-beige p-1 rounded-xl border border-borderWarm">
+                <button onclick="setReviewSubTab('monthly')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold ${reviewSubTab === 'monthly' ? 'bg-forest text-cream' : 'text-brownMuted'}">Monthly Review</button>
+                <button onclick="setReviewSubTab('yearly')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold ${reviewSubTab === 'yearly' ? 'bg-forest text-cream' : 'text-brownMuted'}">2027 Yearly Report</button>
+              </div>
+            </div>
+          </section>
+
+          ${reviewSubTab === 'monthly' ? `
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-serif text-lg font-bold text-forest">${months[reviewMonth]} 2027</h3>
+                <select onchange="setReviewMonth(this.value)" class="px-3 py-1.5 rounded-xl bg-cream border border-borderWarm text-xs font-semibold text-forest">
+                  ${months.map((m, idx) => `<option value="${idx}" ${idx === reviewMonth ? 'selected' : ''}>${m} 2027</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                <div class="p-3 rounded-2xl bg-cream border border-borderWarm"><div class="text-lg font-bold text-forest">${prog.academicPct}%</div><div class="text-[11px] text-brownMuted">Academics</div></div>
+                <div class="p-3 rounded-2xl bg-cream border border-borderWarm"><div class="text-lg font-bold text-forest">${prog.abroadPct}%</div><div class="text-[11px] text-brownMuted">Study Abroad</div></div>
+                <div class="p-3 rounded-2xl bg-cream border border-borderWarm"><div class="text-lg font-bold text-forest">${state.languages.frenchLevel}</div><div class="text-[11px] text-brownMuted">French Level</div></div>
+                <div class="p-3 rounded-2xl bg-cream border border-borderWarm"><div class="text-lg font-bold text-forest">${prog.financePct}%</div><div class="text-[11px] text-brownMuted">Savings Goal</div></div>
+              </div>
+
+              <div class="space-y-3">
+                ${[
+                  ['accomplished', 'What I accomplished this month'],
+                  ['missed', 'What I missed (without guilt — just data)'],
+                  ['achievement', 'Biggest achievement'],
+                  ['challenge', 'Biggest challenge'],
+                  ['nextPriorities', 'Top 3 priorities for next month']
+                ].map(([field, label]) => `
+                  <div>
+                    <label class="block text-xs font-bold text-forest mb-1">${label}</label>
+                    <textarea rows="2" onchange="updateMonthlyReview('${mKey}', '${field}', this.value)" class="w-full p-3 rounded-2xl bg-cream border border-borderWarm text-xs text-brownDark">${escapeHtml(rev[field])}</textarea>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          ` : `
+            <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal space-y-4">
+              <h3 class="font-serif text-xl font-bold text-forest">2027 Yearly Report: January Baseline vs December Results</h3>
+              <div class="space-y-3">
+                ${[
+                  ['Academics & CAT', 'janAcademics', 'decAcademics'],
+                  ['Study Abroad Readiness', 'janAbroad', 'decAbroad'],
+                  ['English & French', 'janLanguages', 'decLanguages'],
+                  ['Health, Fitness & Skincare', 'janHealth', 'decHealth'],
+                  ['Finance & Personal Growth', 'janFinance', 'decFinance']
+                ].map(([title, janKey, decKey]) => `
+                  <div class="p-4 rounded-2xl bg-cream border border-borderWarm">
+                    <div class="font-serif font-bold text-forest mb-2">${title}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      <div>
+                        <div class="font-semibold text-brownMuted mb-1">January 2027 Baseline</div>
+                        <textarea rows="2" onchange="updateYearlyField('${janKey}', this.value)" class="w-full p-2.5 rounded-xl bg-paper border border-borderWarm">${escapeHtml(state.yearlyBaseline[janKey])}</textarea>
+                      </div>
+                      <div>
+                        <div class="font-semibold text-forest mb-1">December 2027 Result</div>
+                        <textarea rows="2" onchange="updateYearlyField('${decKey}', this.value)" placeholder="Record your December 2027 outcome..." class="w-full p-2.5 rounded-xl bg-paper border border-borderWarm">${escapeHtml(state.yearlyBaseline[decKey])}</textarea>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          `}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 10: AI ACCOUNTABILITY ASSISTANT (GEMINI API)
+    // -------------------------------------------------------------------------
+    function renderAI() {
+      const quickPrompts = [
+        "Suggest 3 realistic priorities for today",
+        "I missed a day — help me restart without guilt",
+        "Adjust my schedule for a busy college week",
+        "Break down my Marketing Portfolio into tiny steps",
+        "Remind me of my 2028 study-abroad vision"
+      ];
+
+      return `
+        <div class="space-y-4 animate-fade">
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <h2 class="font-serif text-2xl font-bold text-forest">✨ AI Accountability Coach</h2>
+            <p class="text-xs text-brownMuted mt-0.5">Warm, practical, guilt-free guidance tailored to your live 2027 tracker.</p>
+
+            <!-- Quick Prompt Chips -->
+            <div class="flex flex-wrap gap-2 mt-4">
+              ${quickPrompts.map(q => `
+                <button onclick="sendAiMessage('${q.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full bg-sageSoft/60 hover:bg-sageSoft text-forest text-xs font-semibold transition">
+                  ${q}
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Chat History -->
+          <section class="bg-paper rounded-3xl border border-borderWarm p-4 sm:p-5 shadow-journal">
+            <div id="aiChatBox" class="space-y-3 max-h-[50vh] overflow-y-auto pr-1 mb-4">
+              ${state.aiChat.map(m => `
+                <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[85%] p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
+                    m.role === 'user'
+                      ? 'bg-forest text-cream rounded-br-sm'
+                      : 'bg-cream border border-borderWarm text-brownDark rounded-bl-sm'
+                  }">${escapeHtml(m.text)}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex gap-2">
+              <input id="aiInput" type="text" placeholder="Ask your accountability partner..." onkeydown="if(event.key==='Enter') sendAiMessage()" class="flex-1 px-4 py-3 rounded-2xl bg-cream border border-borderWarm text-sm focus:outline-none focus:border-forest" />
+              <button onclick="sendAiMessage()" id="aiSendBtn" class="px-5 py-3 rounded-2xl bg-forest text-cream text-sm font-semibold">Send</button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 11: SETTINGS, BACKUP & DATA
+    // -------------------------------------------------------------------------
+    function renderSettings() {
+      return `
+        <div class="space-y-5 animate-fade">
+          <section class="bg-paper rounded-3xl border border-borderWarm p-5 shadow-journal">
+            <h2 class="font-serif text-2xl font-bold text-forest mb-1">Backup & Settings</h2>
+            <p class="text-xs text-brownMuted mb-4">Your progress automatically syncs to the cloud when connected, and you can export a JSON backup anytime.</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="exportBackupJSON()" class="p-4 rounded-2xl bg-forest text-cream font-semibold text-sm text-left hover:bg-forestLight transition">
+                📥 Export Backup (JSON)
+                <div class="text-[11px] opacity-80 font-normal mt-0.5">Download all your 2027 data safely</div>
+              </button>
+
+              <label class="p-4 rounded-2xl bg-beige border border-borderWarm text-forest font-semibold text-sm text-left cursor-pointer hover:bg-sageSoft/50 transition">
+                📤 Import Backup (JSON)
+                <div class="text-[11px] text-brownMuted font-normal mt-0.5">Restore from a previously saved file</div>
+                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+
+            <div class="mt-5 p-4 rounded-2xl bg-cream border border-borderWarm text-xs text-brownMuted space-y-1.5">
+              <div class="font-bold text-forest">About Storage & Reminders</div>
+              <p>• <b>Cloud Persistence:</b> Automatically saves your daily logs, habits, syllabus, and reviews across sessions.</p>
+              <p>• <b>Push Notifications:</b> Browser web apps cannot send background phone alarms when closed; pair this tracker with a gentle 9:45 PM phone alarm for your focused study block.</p>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. INTERACTIVE ACTIONS (EXPOSED TO WINDOW)
+    // =========================================================================
+    window.toggleRoadmap = () => { roadmapOpen = !roadmapOpen; renderApp(); };
+    window.toggleRoadmapItem = (qKey, id) => {
+      const item = state.roadmap[qKey].items.find(i => i.id === id);
+      if (item) { item.done = !item.done; saveState(); renderApp(); }
+    };
+
+    window.changeSelectedDate = (val) => { selectedDate = val || getTodayISO(); renderApp(); };
+    window.confirmResetToday = () => {
+      window.openConfirmModal(
+        "Reset Today's Checkmarks?",
+        `This will only clear checkmarks for ${selectedDate}. All your historical progress on other days stays safe.`,
+        () => {
+          const log = getDailyLog(selectedDate);
+          log.habits = {};
+          log.priorities.forEach(p => p.status = 'Pending');
+          log.skincare = { amCleanse: false, amMoist: false, amSpf: false, pmCleanse: false, pmMoist: false };
+          log.meals = { breakfast: false, lunch: false, dinner: false, snacks: false, fruitsVeg: false, balanced: false, junkCount: 0 };
+          log.water = 0;
+          saveState();
+          renderApp();
+          showToast('Fresh start! Today’s checkmarks were reset.');
+        }
+      );
+    };
+
+    window.addDailyPriority = () => {
+      const inp = document.getElementById('newPriorityInput');
+      if (!inp || !inp.value.trim()) return;
+      const log = getDailyLog(selectedDate);
+      log.priorities.push({ id: 'p_' + Date.now(), text: inp.value.trim(), status: 'Pending' });
+      saveState(); renderApp();
+    };
+
+    window.togglePriorityStatus = (dateStr, id) => {
+      const log = getDailyLog(dateStr);
+      const p = log.priorities.find(x => x.id === id);
+      if (p) { p.status = p.status === 'Completed' ? 'Pending' : 'Completed'; saveState(); renderApp(); }
+    };
+
+    window.cyclePriorityStatus = (dateStr, id) => {
+      const order = ['Pending', 'Completed', 'Skipped'];
+      const log = getDailyLog(dateStr);
+      const p = log.priorities.find(x => x.id === id);
+      if (p) { p.status = order[(order.indexOf(p.status) + 1) % order.length]; saveState(); renderApp(); }
+    };
+
+    window.deletePriority = (dateStr, id) => {
+      const log = getDailyLog(dateStr);
+      log.priorities = log.priorities.filter(x => x.id !== id);
+      saveState(); renderApp();
+    };
+
+    window.setRoutineMode = (mode) => { state.routineMode = mode; saveState(); renderApp(); };
+    window.updateRoutineBlock = (id, field, val) => {
+      const b = state.routines[state.routineMode].find(x => x.id === id);
+      if (b) { b[field] = val; saveState(); }
+    };
+    window.updateSleepShift = (field, val) => { state.sleepShift[field] = val; saveState(); };
+    window.updateDailyNotes = (dateStr, val) => { getDailyLog(dateStr).notes = val; saveState(); };
+    window.toggleSundayReset = (dateStr, key) => { const l = getDailyLog(dateStr); l.sundayReset[key] = !l.sundayReset[key]; saveState(); renderApp(); };
+
+    // Habits
+    window.setHabitView = (v) => { habitViewMode = v; renderApp(); };
+    window.toggleHabit = (dateStr, habitId) => {
+      const log = getDailyLog(dateStr);
+      log.habits[habitId] = !log.habits[habitId];
+      saveState(); renderApp();
+    };
+    window.addCustomHabit = () => {
+      const inp = document.getElementById('newHabitName');
+      if (!inp || !inp.value.trim()) return;
+      state.habits.push({ id: 'h_' + Date.now(), name: inp.value.trim(), icon: '✨' });
+      saveState(); renderApp(); showToast('Custom habit added!');
+    };
+    window.deleteHabit = (id) => {
+      state.habits = state.habits.filter(h => h.id !== id);
+      saveState(); renderApp();
+    };
+
+    // Academic & CAT
+    window.addPracticeQuestions = (n) => { state.academic.practiceQuestionsTotal += n; saveState(); renderApp(); showToast(`+${n} practice questions logged!`); };
+    window.updateCatTopicStatus = (id, status) => {
+      const t = state.academic.catSyllabus.find(x => x.id === id);
+      if (t) { t.status = status; saveState(); renderApp(); }
+    };
+    window.addCatTopic = () => {
+      const sec = document.getElementById('newCatSec').value;
+      const inp = document.getElementById('newCatTopic');
+      if (!inp.value.trim()) return;
+      state.academic.catSyllabus.push({ id: 'cat_' + Date.now(), section: sec, topic: inp.value.trim(), status: 'Not Started' });
+      saveState(); renderApp();
+    };
+    window.addMockTest = () => {
+      const name = document.getElementById('mockName').value.trim();
+      if (!name) return;
+      state.academic.mocks.push({
+        id: 'm_' + Date.now(),
+        date: getTodayISO(),
+        name,
+        qa: Number(document.getElementById('mockQA').value || 0),
+        dilr: Number(document.getElementById('mockDILR').value || 0),
+        varc: Number(document.getElementById('mockVARC').value || 0),
+        percentile: Number(document.getElementById('mockPct').value || 0),
+        notes: document.getElementById('mockNotes').value.trim()
+      });
+      saveState(); renderApp(); showToast('Mock test logged!');
+    };
+    window.deleteMock = (id) => { state.academic.mocks = state.academic.mocks.filter(m => m.id !== id); saveState(); renderApp(); };
+    window.updateBbaProgress = (id, val) => { const b = state.academic.bbaSubjects.find(x => x.id === id); if (b) { b.progress = Number(val); saveState(); renderApp(); } };
+    window.updateCgpa = (idx, val) => { state.academic.cgpa[idx].score = val; saveState(); };
+    window.addDeadline = () => {
+      const title = document.getElementById('newDeadlineTitle').value.trim();
+      const date = document.getElementById('newDeadlineDate').value || getTodayISO();
+      if (!title) return;
+      state.academic.deadlines.push({ id: 'd_' + Date.now(), title, date, category: 'BBA', status: 'Pending' });
+      saveState(); renderApp();
+    };
+    window.cycleDeadlineStatus = (id) => {
+      const order = ['Pending', 'Completed', 'Skipped'];
+      const d = state.academic.deadlines.find(x => x.id === id);
+      if (d) { d.status = order[(order.indexOf(d.status) + 1) % order.length]; saveState(); renderApp(); }
+    };
+    window.deleteDeadline = (id) => { state.academic.deadlines = state.academic.deadlines.filter(x => x.id !== id); saveState(); renderApp(); };
+
+    // Study Abroad
+    window.toggleAbroadReadiness = (id) => { const r = state.abroad.readiness.find(x => x.id === id); if (r) { r.done = !r.done; saveState(); renderApp(); } };
+    window.updateUniStatus = (id, status) => { const u = state.abroad.universities.find(x => x.id === id); if (u) { u.status = status; saveState(); } };
+    window.deleteUni = (id) => { state.abroad.universities = state.abroad.universities.filter(x => x.id !== id); saveState(); renderApp(); };
+    window.addUniversity = () => {
+      const name = document.getElementById('uniName').value.trim();
+      if (!name) return;
+      state.abroad.universities.push({
+        id: 'u_' + Date.now(),
+        country: document.getElementById('uniCountry').value,
+        name,
+        programme: document.getElementById('uniProg').value.trim() || 'MSc Marketing',
+        bba3yr: 'Verify 3-yr BBA',
+        scholarship: document.getElementById('uniSchol').value.trim() || 'TBD',
+        deadline: '2027-11-15',
+        exam: 'IELTS',
+        cost: document.getElementById('uniCost').value.trim() || 'TBD',
+        status: 'Researching'
+      });
+      saveState(); renderApp(); showToast('University added to shortlist!');
+    };
+
+    // Languages
+    window.setLangSubTab = (t) => { langSubTab = t; renderApp(); };
+    window.toggleLangDaily = (dateStr, key) => { const l = getDailyLog(dateStr); l.languages[key] = !l.languages[key]; saveState(); renderApp(); };
+    window.setFrenchLevel = (lvl) => { state.languages.frenchLevel = lvl; saveState(); renderApp(); showToast(`French level updated to ${lvl}!`); };
+    window.addVocab = () => {
+      const word = document.getElementById('vocabWord').value.trim();
+      const meaning = document.getElementById('vocabMeaning').value.trim();
+      if (!word) return;
+      state.languages.vocab.unshift({ id: 'v_' + Date.now(), lang: langSubTab, word, meaning, example: '' });
+      saveState(); renderApp();
+    };
+    window.deleteVocab = (id) => { state.languages.vocab = state.languages.vocab.filter(v => v.id !== id); saveState(); renderApp(); };
+
+    // Health & Skincare
+    window.toggleDailyMeal = (dateStr, key) => { const l = getDailyLog(dateStr); l.meals[key] = !l.meals[key]; saveState(); renderApp(); };
+    window.adjustWater = (dateStr, delta) => { const l = getDailyLog(dateStr); l.water = Math.max(0, (l.water || 0) + delta); saveState(); renderApp(); };
+    window.adjustJunk = (dateStr, delta) => { const l = getDailyLog(dateStr); l.meals.junkCount = Math.max(0, (l.meals.junkCount || 0) + delta); saveState(); renderApp(); };
+    window.toggleSkincare = (dateStr, key) => { const l = getDailyLog(dateStr); l.skincare[key] = !l.skincare[key]; saveState(); renderApp(); };
+    window.addWorkout = () => {
+      const type = document.getElementById('workoutType').value.trim();
+      const dur = Number(document.getElementById('workoutDur').value || 60);
+      if (!type) return;
+      state.health.workouts.unshift({ id: 'wo_' + Date.now(), date: getTodayISO(), type, duration: dur, restDay: false });
+      saveState(); renderApp(); showToast('Workout logged!');
+    };
+    window.toggleWeightVisibility = () => { state.health.showWeightTracker = !state.health.showWeightTracker; saveState(); renderApp(); };
+    window.addWeightLog = () => {
+      const kg = Number(document.getElementById('newWeightKg').value);
+      if (!kg) return;
+      state.health.weightLogs.push({ id: 'w_' + Date.now(), date: getTodayISO(), kg });
+      saveState(); renderApp();
+    };
+
+    // Finance & Growth
+    window.updateIncome = (val) => { state.finance.monthlyIncome = Number(val || 0); saveState(); renderApp(); };
+    window.addExpense = () => {
+      const title = document.getElementById('expTitle').value.trim();
+      const amount = Number(document.getElementById('expAmount').value || 0);
+      if (!title || !amount) return;
+      state.finance.expenses.unshift({ id: 'e_' + Date.now(), date: getTodayISO(), title, category: 'General', amount });
+      saveState(); renderApp();
+    };
+    window.deleteExpense = (id) => { state.finance.expenses = state.finance.expenses.filter(e => e.id !== id); saveState(); renderApp(); };
+    window.addBook = () => {
+      const title = document.getElementById('bookTitle').value.trim();
+      if (!title) return;
+      state.finance.books.unshift({ id: 'bk_' + Date.now(), title, author: '', status: 'Reading', progress: 0 });
+      saveState(); renderApp();
+    };
+    window.updateBookProgress = (id, val) => { const b = state.finance.books.find(x => x.id === id); if (b) { b.progress = Number(val); saveState(); renderApp(); } };
+    window.updateScreenTimeNote = (val) => { state.finance.screenTimeNote = val; saveState(); };
+    window.togglePersonalGoal = (id) => { const g = state.finance.personalGoals.find(x => x.id === id); if (g) { g.done = !g.done; saveState(); renderApp(); } };
+
+    // Reviews
+    window.setReviewSubTab = (t) => { reviewSubTab = t; renderApp(); };
+    window.setReviewMonth = (m) => { reviewMonth = Number(m); renderApp(); };
+    window.updateMonthlyReview = (mKey, field, val) => { state.monthlyReviews[mKey][field] = val; saveState(); };
+    window.updateYearlyField = (key, val) => { state.yearlyBaseline[key] = val; saveState(); };
+
+    // Export / Import JSON
+    window.exportBackupJSON = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vaishnavi-2027-planner-backup-${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded!');
+    };
+
+    window.importBackupJSON = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = deepMerge(createDefaultState(), parsed);
+          saveState();
+          renderApp();
+          showToast('Backup restored successfully!');
+        } catch {
+          showToast('Invalid backup file.');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // =========================================================================
+    // 6. AI ACCOUNTABILITY ASSISTANT (GEMINI API)
+    // =========================================================================
+    window.sendAiMessage = async (presetText) => {
+      const inputEl = document.getElementById('aiInput');
+      const text = presetText || (inputEl ? inputEl.value.trim() : '');
+      if (!text) return;
+      if (inputEl) inputEl.value = '';
+
+      state.aiChat.push({ role: 'user', text });
+      state.aiChat.push({ role: 'model', text: 'Thinking gently...' });
+      renderApp();
+
+      const prog = computeGoalProgress();
+      const todayLog = getDailyLog(getTodayISO());
+      const doneHabits = state.habits.filter(h => todayLog.habits[h.id]).length;
+
+      const systemPrompt = `You are Vaishnavi's warm, practical, guilt-free 2027 accountability partner.
+About Vaishnavi: 19yo BBA student at National P.G. College, Lucknow (graduating 2028). Ambitious, creative, outspoken, sometimes procrastinates.
+Her 2027 goals: BBA 9.0-9.5 CGPA, CAT syllabus by March 31 2027 (backup), 2028 postgraduate Marketing/Brand Management abroad (England, France, Japan; MiM/MSc Marketing accepting 3-yr BBA + scholarships), English fluency, French A2, sustainable health (breakfast, gym, gentle skincare, shifting sleep from 3 AM to 1 AM), saving from ₹8,500/mo.
+Rule: Consistency over perfection. NEVER guilt-trip her. Never overload her schedule. Keep responses concise, warm, and actionable (under 140 words).
+Live tracker context: Today's habits ${doneHabits}/${state.habits.length}, CAT syllabus ${prog.catPct}%, Study abroad readiness ${prog.abroadPct}%, French level ${state.languages.frenchLevel}.`;
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      let reply = "I'm having a tiny connection hiccup, Vaishnavi — but remember: pick just ONE small 15-minute step right now, and that's already a win. 🌿";
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (candidateText) { reply = candidateText; break; }
+          }
+        } catch {
+          // retry silently
+        }
+        if (attempt < delays.length) await new Promise(r => setTimeout(r, delays[attempt]));
+      }
+
+      state.aiChat[state.aiChat.length - 1] = { role: 'model', text: reply };
+      saveState();
+      renderApp();
+      const chatBox = document.getElementById('aiChatBox');
+      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+    };
+
+    // =========================================================================
+    // 7. INITIALIZE
+    // =========================================================================
+    renderApp();
+    initFirebase();
+  </script>
+</body>
+</html>
